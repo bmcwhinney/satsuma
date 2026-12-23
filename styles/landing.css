@@ -53,9 +53,9 @@
 .land-line { position: absolute; left: var(--lm); top: calc(var(--lm) - .2em); width: min(22.8em, 100vw - var(--lm) * 2 - 138px); color: var(--deep); font-size: var(--t-body); font-weight: 500; line-height: 1.3; letter-spacing: -.01em; text-wrap: balance; pointer-events: none; }
 @media (min-width: 480px) { .land-line { font-size: 1.25rem; line-height: 1.24; letter-spacing: -.02em; } }
 .land-foot { position: absolute; left: var(--lm); right: var(--lm); bottom: var(--lm); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; font-size: var(--t-small); font-weight: 400; line-height: 1; }
-.land-foot p { color: var(--grey); }
+.land-foot p { color: var(--grey); font-size: .625rem; line-height: 1.3; }   /* 10px: the legal line, below everything else on the page */
 .land-foot p a { color: var(--ink); margin-left: .5em; white-space: nowrap; }
-.land-foot ul { display: flex; gap: 22px; }
+.land-foot > a { flex: none; }
 .land-foot a, .sheet-mail { position: relative; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: background-size .45s var(--ease); }
 .land-foot a { margin-bottom: -3px; }
 .land-foot a::after, .sheet-mail::after { content: ""; position: absolute; inset: -12px -8px; }
@@ -71,8 +71,8 @@
 /* ---------- Buttons ---------- */
 .pill { appearance: none; border: 0; min-height: 48px; padding: 0 24px 1px; border-radius: var(--r-pill); background: var(--deep); color: var(--white); font-size: var(--t-body); font-weight: 400; line-height: 1; cursor: pointer; transition: background-color .4s var(--ease), color .4s var(--ease), scale .3s var(--ease); }
 .pill:active { scale: .97; }
-.pill--orange { background: var(--orange); color: var(--ink); }
-.pill--orange:hover { background: var(--white); }
+.pill--orange { background: var(--orange); color: var(--white); font-weight: 500; }   /* never dark text: between orange and Ultramarine it turns muddy */
+.pill--orange:hover { background: var(--white); color: var(--deep); }
 .pill[disabled] { opacity: .6; cursor: progress; }
 
 /* ---------- Glass: the Contact button ----------
@@ -183,13 +183,10 @@
 
 /* ---------- Portrait: the two-line lockup, so the name stays large ---------- */
 @media (max-aspect-ratio: 4/5) {
-  .land { --h: calc(var(--w) * .43586); --foot: 80px; --k: .3; }
+  .land { --h: calc(var(--w) * .43586); --k: .3; }
   .letter[data-line="2"], .guides svg[data-line="2"] { display: block; }
   .guides[data-line="2"] .guides-2 { display: block; }
   .guides[data-line="2"] .guides-1 { display: none; }
-  .land-foot { flex-direction: column-reverse; align-items: stretch; gap: 14px; }
-  .land-foot p { font-size: var(--t-fine); line-height: 1.3; }
-  .land-foot ul { justify-content: space-between; }
 }
 
 /* ---------- Narrow or short: the heading sits above the form ---------- */
@@ -202,7 +199,14 @@
   .q-foot { padding-left: calc(var(--w) * var(--k) + 24px); }   /* clear of the logo, bottom left */
   .q-done .display { line-height: 48px; }
 }
-@media (min-width: 641px) and (max-width: 900px) and (min-aspect-ratio: 4/5) { .land { --foot: 44px; } .land-foot p { font-size: var(--t-fine); line-height: 1.3; } }
+/* Up to 700px the legal line and the address no longer fit side by side */
+@media (max-width: 760px) { .land-foot p { font-size: .5625rem; } }
+@media (max-width: 700px) { .land { --foot: 44px; } }
+@media (max-width: 700px) and (max-aspect-ratio: 4/5) {
+  .land { --foot: 60px; }
+  .land-foot { flex-direction: column-reverse; align-items: flex-start; gap: 14px; }
+}
+@media (max-width: 540px) and (max-aspect-ratio: 4/5) { .land { --foot: 72px; } }   /* the legal line takes two rows */
 
 /* ---------- Small screens: the form in two steps ---------- */
 @media (max-width: 640px), (max-height: 600px) {
@@ -217,10 +221,15 @@
   .q-step--2 { grid-template-columns: 1fr; grid-template-rows: auto auto auto minmax(0, 1fr); gap: clamp(14px, 3vh, 26px); }
 }
 
-@media (max-width: 360px) and (max-aspect-ratio: 4/5) { .land { --foot: 94px; --k: .24; } }
+@media (max-width: 360px) and (max-aspect-ratio: 4/5) { .land { --k: .24; } }
 
 @media (prefers-reduced-motion: reduce) {
   .mark, .glass, .glass-label, .sheet-in > *, .is-open .sheet-in > * { transition: none; }
   .sheet { clip-path: none; opacity: 0; transition: opacity .3s, visibility 0s .3s; }
   .is-open .sheet { clip-path: none; opacity: 1; transition: opacity .3s; }
+}
+
+/* The narrowest phones: room between the logo, Back and Send enquiry */
+@media (max-width: 359px) {
+  .q .pill { padding-left: 18px; padding-right: 18px; }
 }

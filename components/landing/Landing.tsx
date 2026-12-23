@@ -75,11 +75,7 @@ export default function Landing() {
         <Mark guides />
         <footer className="land-foot">
           <p>Satsuma Studio is a trading name of Standard Practice Group Ltd, registered in England and Wales, no.&nbsp;16966544. <Link href="/privacy">Privacy</Link></p>
-          <ul>
-            <li><a href="https://www.instagram.com/wearesatsumastudio" rel="noopener">Instagram</a></li>
-            <li><a href="https://www.linkedin.com/company/studiosatsuma" rel="noopener">LinkedIn</a></li>
-            <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
-          </ul>
+          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
         </footer>
       </div>
       <section id="contact" className="sheet" aria-label="Contact" inert={!open}>
