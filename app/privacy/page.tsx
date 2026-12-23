@@ -1,45 +1,22 @@
-<!DOCTYPE html>
-<html lang="en-GB">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy | Satsuma Studio</title>
-    <meta name="description" content="How Satsuma Studio collects, uses and protects personal information.">
-    <link rel="canonical" href="https://satsuma.studio/privacy">
-    <meta name="theme-color" content="#FFFFFF">
-    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <style>
-        *{margin:0;padding:0;box-sizing:border-box}
-        html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%;-webkit-text-size-adjust:100%}
-        body{font:300 1.0625rem/1.65 Inter,sans-serif;color:#121212;background:#fff;overflow-wrap:break-word}
-        ::selection{background:#FF5A00;color:#fff}
-        a{color:inherit;text-decoration-color:#FF5A00;text-underline-offset:.2em}
-        a:hover{color:#FF5A00}
-        a:focus-visible{outline:2px solid #FF5A00;outline-offset:4px}
-        header,main,footer{max-width:760px;margin:0 auto;padding-left:24px;padding-right:24px}
-        header{padding-top:40px}
-        .brand{font-size:1.25rem;font-weight:600;letter-spacing:-.025em;color:#FF5A00;text-decoration:none}
-        main{padding-top:clamp(64px,11vw,120px);padding-bottom:96px}
-        h1{font-size:clamp(2.5rem,8vw,4.5rem);font-weight:500;letter-spacing:-.045em;line-height:1}
-        .date{margin:16px 0 48px;font-size:.875rem;color:#6b6b6b}
-        h2{margin:48px 0 12px;font-size:1.375rem;font-weight:500;letter-spacing:-.02em;line-height:1.3}
-        p+p,p+ul,ul+p{margin-top:14px}
-        ul{padding-left:1.2em}
-        li+li{margin-top:10px}
-        li::marker{color:#FF5A00}
-        strong{font-weight:500}
-        footer{padding-top:24px;padding-bottom:48px}
-        footer p{padding-top:24px;border-top:1px solid rgba(18,18,18,.12);font-size:.8125rem;color:#6b6b6b}
-    </style>
-</head>
-<body>
-    <header><a class="brand" href="/" aria-label="Satsuma Studio home">Satsuma</a></header>
-    <main>
-        <h1>Privacy</h1>
-        <p class="date">Last updated 22 December 2026</p>
+import type { Metadata } from "next";
+import Link from "next/link";
+import "@/styles/plain.css";
+
+export const metadata: Metadata = {
+  title: { absolute: "Privacy — Satsuma Studio" },
+  description: "How Satsuma Studio collects, uses and protects personal information.",
+  alternates: { canonical: "/privacy" },
+};
+
+/* What this page says must stay true of the site. When the bot check is switched on (lib/turnstile.ts), add Cloudflare to
+   "Who we share it with" and to "Cookies", and change the date. */
+export default function Privacy() {
+  return (
+    <div className="plain">
+      <header><Link href="/" aria-label="Satsuma Studio home"><img src="/assets/logo/satsuma-logo.svg" alt="Satsuma" width={3882} height={742} /></Link></header>
+      <main id="main">
+        <h1 className="display">Privacy</h1>
+        <p className="date">Last updated 23 December 2026</p>
 
         <p>This page explains what personal information Satsuma Studio collects, why we use it and the choices you have. It covers this website, enquiries, our work with clients, and the pages where clients view proposals and pay invoices.</p>
         <p>Satsuma Studio is a trading name of Standard Practice Group Ltd, which is responsible for your information. Email us about any of this at <a href="mailto:hello@satsuma.studio">hello@satsuma.studio</a>.</p>
@@ -86,7 +63,7 @@
         <p>We keep invoices and accounting records for six years after the end of the financial year they relate to. We keep other client records while we work together and for as long as we may need them afterwards, for example to answer questions about the work. We delete enquiries that don’t lead to work once we no longer need them.</p>
 
         <h2>Cookies</h2>
-        <p>This website sets no cookies of its own and has no advertising or visitor tracking. It loads fonts from Google and styling from Tailwind, so your browser shares your internet address with their servers. Stripe uses cookies on its payment page, as its policy explains.</p>
+        <p>This website sets no cookies of its own and has no advertising or visitor tracking. Its fonts and styling come from this website, not from other companies. Stripe uses cookies on its payment page, as its policy explains.</p>
 
         <h2>Your rights</h2>
         <p>You can ask us for a copy of your information, or ask us to correct it, delete it, move it or limit how we use it. You can also object to how we use it. Email <a href="mailto:hello@satsuma.studio">hello@satsuma.studio</a> and we’ll reply within one month.</p>
@@ -94,7 +71,8 @@
 
         <h2>Changes</h2>
         <p>If we change how we use personal information, we’ll update this page and the date at the top.</p>
-    </main>
-    <footer><p>Satsuma Studio is a trading name of Standard Practice Group Ltd. Registered in England and Wales, company number 16966544. Registered office: 86–90 Paul Street, London EC2A 4NE.</p></footer>
-</body>
-</html>
+      </main>
+      <footer><p>Satsuma Studio is a trading name of Standard Practice Group Ltd. Registered in England and Wales, company number 16966544. Registered office: 86–90 Paul Street, London EC2A 4NE.</p></footer>
+    </div>
+  );
+}

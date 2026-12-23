@@ -1,0 +1,17 @@
+/* Pages that are only words: privacy, page not found. The logo at the top, one column on Pith. */
+.plain { min-height: 100svh; display: flex; flex-direction: column; padding: clamp(16px, 1.7vw, 32px); font-weight: 400; line-height: 1.5; }
+.plain header a { display: inline-block; }
+.plain header img { width: 132px; height: auto; }
+.plain main { width: 100%; max-width: 44rem; padding: clamp(64px, 11vw, 150px) 0 clamp(72px, 9vw, 120px); }
+.plain--short main { margin-top: auto; padding-bottom: 0; }
+.plain .display { color: var(--orange); margin-bottom: 20px; }
+.plain .date { color: var(--grey); font-size: var(--t-small); margin-bottom: 44px; }
+.plain h2 { margin: 48px 0 12px; color: var(--deep); font-size: var(--t-lg); font-weight: 500; line-height: 1.22; letter-spacing: -.02em; }
+.plain p + p, .plain p + ul, .plain ul + p { margin-top: 14px; }
+.plain ul { padding-left: 1.15em; list-style: disc; }
+.plain li + li { margin-top: 10px; }
+.plain li::marker { color: var(--orange); }
+.plain strong { font-weight: 500; }
+.plain main a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.plain main a:hover { color: var(--deep); }
+.plain footer { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); color: var(--grey); font-size: var(--t-small); line-height: 1.4; }
