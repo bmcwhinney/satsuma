@@ -1,0 +1,226 @@
+/* ==========================================================================
+   Landing page: one screen, no scrolling. Orange on Pith; Contact turns it white on Ultramarine.
+   ========================================================================== */
+.land {
+  --lm: clamp(16px, 1.7vw, 32px);                                  /* Page margin */
+  --foot: 34px;                                                    /* Fine print under the logo */
+  --w: min(100vw - var(--lm) * 2, 260vh);                          /* The logo fills the width, up to half the height */
+  --h: calc(var(--w) * .19114);                                    /* 742 / 3882 */
+  --turn: cubic-bezier(.62, 0, .08, 1);
+  --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+  --hair: color-mix(in srgb, var(--deep) 34%, transparent);
+  position: fixed; inset: 0; overflow: hidden; animation: none; background: var(--ground); overscroll-behavior: none;
+}
+.land-page, .sheet, .sheet-in { position: absolute; inset: 0; }
+
+/* ---------- The logo ---------- */
+.mark { position: absolute; left: var(--lm); bottom: calc(var(--lm) + var(--foot)); width: var(--w); height: var(--h); color: var(--orange); transform-origin: 0 100%; transition: transform .8s var(--turn); }
+.letter { position: absolute; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.letter[data-line="2"], .guides-2, .guides svg[data-line="2"] { display: none; }
+.letter::before { content: ""; position: absolute; inset: -4% -3%; }    /* the counters can be picked up too */
+.letter svg { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.letter path { fill: currentColor; }
+.letter.is-held { z-index: 3; }
+[data-moving] .letter { will-change: transform; }
+[data-holding], [data-holding] * { cursor: grabbing !important; }
+/* Hidden until the letters are in place to arrive. If the script never runs they appear regardless */
+@media (prefers-reduced-motion: no-preference) {
+  .js .land:not([data-lettered]) .letter { animation: land-safety .4s 3s both; }
+}
+@keyframes land-safety { from { opacity: 0; } }
+
+/* Construction lines, shown while a letter is away from its place */
+.guides { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.guides i { position: absolute; font-size: var(--t-fine); font-weight: 400; line-height: 1; color: var(--deep); font-variant-numeric: tabular-nums; }
+.guide-h { left: calc(var(--lm) * -1); width: 100vw; border-top: 1px solid var(--hair); }
+.guide-h span { position: absolute; right: var(--lm); bottom: 5px; }
+.guide-v { bottom: calc((var(--lm) + var(--foot)) * -1); height: 100vh; border-left: 1px solid var(--hair); }
+.guide-v span { position: absolute; left: 5px; transform: translateY(-15px); }
+.guides svg { position: absolute; overflow: visible; opacity: 0; }
+.guides svg path { fill: var(--ground); stroke: var(--deep); stroke-width: var(--pen, 6); paint-order: stroke; }
+.readout { position: absolute; left: 0; top: 0; z-index: 6; padding: 5px 9px 6px; border-radius: var(--r-pill); background: var(--deep); color: var(--white); font-size: var(--t-fine); font-weight: 400; line-height: 1; white-space: pre; font-variant-numeric: tabular-nums; pointer-events: none; opacity: 0; transition: opacity .2s; }
+[data-holding] .readout { opacity: 1; }
+
+/* On arrival the construction draws itself: lines across, lines up, then each letter's outline as if by pen */
+[data-arriving] .guide-h { animation: rule-h .9s var(--d) var(--turn) both; }
+[data-arriving] .guide-v { animation: rule-v .9s var(--d) var(--turn) both; }
+[data-arriving] .guides svg path { stroke-dasharray: 1; animation: pen .95s var(--d) cubic-bezier(.5, 0, .2, 1) both; }
+@keyframes rule-h { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px 0 -20px 0); } }
+@keyframes rule-v { from { clip-path: inset(100% -60px 0 0); } to { clip-path: inset(0 -60px 0 0); } }
+@keyframes pen { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* ---------- The words ---------- */
+.land-line { position: absolute; left: var(--lm); top: calc(var(--lm) - .2em); width: min(22.8em, 100vw - var(--lm) * 2 - 138px); color: var(--deep); font-size: var(--t-body); font-weight: 500; line-height: 1.3; letter-spacing: -.01em; text-wrap: balance; pointer-events: none; }
+@media (min-width: 480px) { .land-line { font-size: 1.25rem; line-height: 1.24; letter-spacing: -.02em; } }
+.land-foot { position: absolute; left: var(--lm); right: var(--lm); bottom: var(--lm); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; font-size: var(--t-small); font-weight: 400; line-height: 1; }
+.land-foot p { color: var(--grey); }
+.land-foot p a { color: var(--ink); margin-left: .5em; white-space: nowrap; }
+.land-foot ul { display: flex; gap: 22px; }
+.land-foot a, .sheet-mail { position: relative; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: background-size .45s var(--ease); }
+.land-foot a { margin-bottom: -3px; }
+.land-foot a::after, .sheet-mail::after { content: ""; position: absolute; inset: -12px -8px; }
+.land-foot a:hover, .sheet-mail:hover { background-size: 100% 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .land-line, .js .land-foot, .js .land-contact { opacity: 0; transform: translateY(14px); animation: land-in .9s 3.2s var(--ease) forwards; }
+  .js .is-ready .land-line, .js .is-ready .land-foot, .js .is-ready .land-contact { animation-delay: 0s; }
+  .js .is-ready .land-contact { animation-delay: .08s; }
+  .js .is-ready .land-foot { animation-delay: .16s; }
+}
+@keyframes land-in { to { opacity: 1; transform: none; } }
+
+/* ---------- Buttons ---------- */
+.pill { appearance: none; border: 0; min-height: 48px; padding: 0 24px 1px; border-radius: var(--r-pill); background: var(--deep); color: var(--white); font-size: var(--t-body); font-weight: 400; line-height: 1; cursor: pointer; transition: background-color .4s var(--ease), color .4s var(--ease), scale .3s var(--ease); }
+.pill:active { scale: .97; }
+.pill--orange { background: var(--orange); color: var(--ink); }
+.pill--orange:hover { background: var(--white); }
+.pill[disabled] { opacity: .6; cursor: progress; }
+
+/* ---------- Glass: the Contact button ----------
+   The page shows through it, bent at the rim, with light along the edges. The light text and tint follow the blue as it passes. */
+/* How much white is in the glass: full on Pith, a trace on Ultramarine, where any more would turn it milky */
+@property --tint { syntax: "<number>"; inherits: true; initial-value: 1; }
+.glass {
+  --px: 0; --py: 0; --give: 1; --tint: 1;
+  appearance: none; border: 0; margin: 0; padding: 0 30px 1px; min-height: 54px; border-radius: var(--r-pill); isolation: isolate; cursor: pointer;
+  display: grid; justify-items: center; align-items: center; overflow: hidden;
+  color: var(--ink); font-size: var(--t-body); font-weight: 400; line-height: 1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, calc(.34 * var(--tint))), rgba(255, 255, 255, calc(.06 * var(--tint))) 46%, rgba(255, 255, 255, calc(.2 * var(--tint))));
+  -webkit-backdrop-filter: blur(5px) saturate(1.5); backdrop-filter: blur(5px) saturate(1.5);
+  box-shadow: 0 0 0 .5px rgba(36, 22, 26, .09), 0 18px 34px -16px rgba(60, 24, 8, .3), 0 4px 10px -4px rgba(60, 24, 8, .13);
+  translate: calc(var(--px) * 3px) calc(var(--py) * 2.5px); scale: var(--give);
+  transition: translate .6s var(--spring), scale .7s var(--spring), color .4s var(--ease), box-shadow .5s var(--ease), --tint .3s .06s linear;
+}
+.glass.has-lens { -webkit-backdrop-filter: blur(1px) url(#glass-contact) saturate(1.2); backdrop-filter: blur(1px) url(#glass-contact) saturate(1.2); }
+/* The rim: a bright line that is strongest where the light falls, top left and bottom right, and turns with the pointer */
+.glass::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; padding: 1.25px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from calc(-58deg + var(--px) * 22deg) at 50% 50%, #fff, rgba(255, 255, 255, .55) 12%, rgba(255, 255, 255, .1) 24%, rgba(255, 255, 255, .28) 40%, #fff 52%, rgba(255, 255, 255, .5) 64%, rgba(255, 255, 255, .08) 78%, rgba(255, 255, 255, .5) 92%, #fff);
+  opacity: calc(.7 + .3 * var(--tint));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Thickness: light gathered inside the top and bottom edges, and a trace of shade at the sides */
+.glass::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 2px 2px -1px rgba(255, 255, 255, .95), inset 0 -2px 2px -1px rgba(255, 255, 255, .7), inset 0 -10px 14px -10px rgba(255, 255, 255, .8), inset 0 10px 14px -12px rgba(255, 255, 255, .6), inset 5px 0 9px -7px rgba(36, 22, 26, .22), inset -5px 0 9px -7px rgba(36, 22, 26, .22);
+  opacity: calc(.12 + .88 * var(--tint));
+}
+.glass-light { position: absolute; z-index: 1; left: 50%; top: 50%; width: 130px; height: 90px; margin: -45px 0 0 -65px; opacity: 0; translate: calc(var(--px) * 48px) calc(var(--py) * 20px); transition: opacity .5s var(--ease); pointer-events: none; }
+.glass-light i { display: block; height: 100%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0)); opacity: var(--tint); }
+.glass-label { grid-area: 1 / 1; position: relative; z-index: 2; transition: transform .75s var(--turn); }
+.glass-label--back { transform: translateY(54px); }
+@media (hover: hover) { .glass:hover { --give: 1.035; } .glass:hover .glass-light { opacity: 1; } }
+.glass:active { --give: .955; transition-duration: .6s, .16s, .4s, .5s, .3s; }
+.is-open .glass { --tint: .24; color: var(--white); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2), 0 18px 34px -16px rgba(0, 0, 0, .6), 0 4px 10px -4px rgba(0, 0, 0, .3); }
+.glass:not(.is-open *) { transition: translate .6s var(--spring), scale .7s var(--spring), color .3s .86s var(--ease), box-shadow .5s .7s var(--ease), --tint .3s .84s linear; }
+.is-open .glass-label--go { transform: translateY(-54px); }
+.is-open .glass-label--back { transform: none; }
+.land-contact { position: absolute; right: var(--lm); top: var(--lm); z-index: 5; }
+/* The narrowest phones */
+@media (max-width: 359px) {
+  .glass { padding: 0 20px 1px; min-height: 48px; }
+  .land-line { font-size: var(--t-ui); width: calc(100vw - var(--lm) * 2 - 112px); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass.has-lens { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--white); }
+  .is-open .glass { color: var(--ink); background: var(--white); }
+}
+
+/* ---------- The sheet ---------- */
+.sheet { z-index: 4; background: var(--deep); color: var(--white); visibility: hidden; opacity: 0; clip-path: inset(var(--st, 21px) var(--sr, 21px) var(--sb, 92%) var(--sl, 92%) round 26px); transition: clip-path .8s .08s var(--turn), opacity .26s .84s ease-out, visibility 0s 1.1s; }
+.is-open .sheet { visibility: visible; opacity: 1; clip-path: inset(-24px round 44px); transition: clip-path .86s .06s var(--turn), opacity .16s ease-out, visibility 0s; }
+.sheet .mark, .sheet .display { color: var(--white); }
+.sheet .letter { cursor: default; pointer-events: none; }
+/* Once the blue has reached it, the logo steps back to make room for the form */
+.is-open .mark { transform: translateY(var(--foot)) scale(var(--k)); transition: transform .85s .5s var(--turn); }
+.land { --k: .115; }
+.sheet-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--lm); padding: var(--lm); }
+.sheet-head { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.sheet-head .lg { max-width: 22em; color: rgba(255, 255, 255, .78); }
+.sheet-mail { font-size: var(--t-lg); letter-spacing: -.02em; font-weight: 400; line-height: 1.22; }
+.sheet-in > * { opacity: 0; transform: translateY(14px); transition: opacity .3s, transform .3s; }
+.is-open .sheet-in > * { opacity: 1; transform: none; transition: opacity .7s .6s var(--ease), transform .9s .6s var(--ease); }
+.is-open .sheet-in > :last-child { transition-delay: .72s; }
+.sheet :focus-visible, .land-contact:focus-visible { outline-color: var(--orange); }
+
+/* ---------- The form ---------- */
+.q { display: flex; flex-direction: column; min-height: 0; max-width: 860px; padding-top: calc(54px + clamp(12px, 4vh, 44px)); gap: clamp(20px, 5vh, 52px); }
+.q-step { display: grid; gap: clamp(18px, 4.2vh, 42px) var(--lm); outline: none; }
+.q-step--2 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); align-items: start; flex: 1 1 auto; min-height: 0; max-height: 400px; }
+/* The message takes the room that is left, so the form always fills the page and never passes it */
+.q-field--message { grid-column: 1 / -1; align-self: stretch; display: flex; flex-direction: column; min-height: 0; }
+.q .q-field--message label { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.q fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.q legend { padding: 0; margin-bottom: 14px; font-size: var(--t-lg); font-weight: 400; line-height: 1.22; letter-spacing: -.02em; }
+.q-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.q-pills label { position: relative; cursor: pointer; }
+.q-pills input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.q-pills span { display: block; padding: 11px 17px 12px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .1); font-size: var(--t-ui); font-weight: 400; line-height: 1.25; white-space: nowrap; transition: background-color .35s var(--ease), color .35s var(--ease); }
+.q-pills label:hover span { background: rgba(255, 255, 255, .2); }
+.q-pills input:checked + span { background: var(--white); color: var(--deep); }
+.q-pills input:focus-visible + span { outline: 2px solid var(--orange); outline-offset: 2px; }
+.q-field label { display: block; cursor: text; border-bottom: 1px solid rgba(255, 255, 255, .34); transition: border-color .3s; }
+.q-field label:hover { border-color: rgba(255, 255, 255, .6); }
+.q-field label:focus-within { border-color: var(--white); box-shadow: 0 1px 0 var(--white); }
+.q-field label > span { display: block; font-size: var(--t-small); font-weight: 400; line-height: 1.4; color: rgba(255, 255, 255, .78); }
+.q-field input, .q-field textarea { appearance: none; -webkit-appearance: none; display: block; width: 100%; margin: 0; border: 0; border-radius: 0; outline: none; background: transparent; color: var(--white); caret-color: var(--orange); padding: 5px 0 11px; font-family: var(--sans); font-size: var(--t-lg); font-weight: 400; line-height: 1.25; letter-spacing: -.02em; }
+.q-field textarea { resize: none; flex: 1; min-height: 1.25em; overflow-y: auto; scrollbar-width: none; }
+.q-field input:-webkit-autofill { -webkit-text-fill-color: var(--white); transition: background-color 99999s; }
+.q-field > p, .q-error:not(:empty) { display: flex; align-items: center; gap: 8px; font-size: var(--t-small); font-weight: 400; line-height: 1.35; }
+.q-field > p { margin-top: 8px; }
+.q-field > p::before, .q-error:not(:empty)::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+.q-field.is-invalid label { border-color: var(--orange); }
+.q-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.q-note { font-size: var(--t-small); font-weight: 400; line-height: 1.35; color: rgba(255, 255, 255, .78); }
+.q-error { color: var(--white); }
+.q-send { flex: none; }
+.q-back, .q-next { display: none; }
+.q-back { appearance: none; border: 0; background: none; min-height: 48px; padding: 0 14px; font-size: var(--t-body); font-weight: 400; cursor: pointer; }
+/* Sent: the thanks take the heading's place */
+.q-done { grid-column: 1; align-self: start; display: grid; gap: 18px; }
+.sheet-in:has(.q-done) .sheet-head { display: none; }
+.q-done .lg { max-width: 24em; }
+
+/* ---------- Portrait: the two-line lockup, so the name stays large ---------- */
+@media (max-aspect-ratio: 4/5) {
+  .land { --h: calc(var(--w) * .43586); --foot: 80px; --k: .3; }
+  .letter[data-line="2"], .guides svg[data-line="2"] { display: block; }
+  .guides[data-line="2"] .guides-2 { display: block; }
+  .guides[data-line="2"] .guides-1 { display: none; }
+  .land-foot { flex-direction: column-reverse; align-items: stretch; gap: 14px; }
+  .land-foot p { font-size: var(--t-fine); line-height: 1.3; }
+  .land-foot ul { justify-content: space-between; }
+}
+
+/* ---------- Narrow or short: the heading sits above the form ---------- */
+@media (max-width: 900px), (max-height: 600px) {
+  .sheet-in { display: block; }
+  .sheet-head { position: absolute; left: var(--lm); top: var(--lm); }
+  .sheet-head .lg, .sheet-mail { display: none; }
+  .sheet-head .display { line-height: 48px; font-size: clamp(1.75rem, 1rem + 3vw, 2.75rem); }
+  .q { height: 100%; max-width: none; padding-top: calc(48px + clamp(12px, 6vh, 64px)); }
+  .q-foot { padding-left: calc(var(--w) * var(--k) + 24px); }   /* clear of the logo, bottom left */
+  .q-done .display { line-height: 48px; }
+}
+@media (min-width: 641px) and (max-width: 900px) and (min-aspect-ratio: 4/5) { .land { --foot: 44px; } .land-foot p { font-size: var(--t-fine); line-height: 1.3; } }
+
+/* ---------- Small screens: the form in two steps ---------- */
+@media (max-width: 640px), (max-height: 600px) {
+  .q[data-step="1"] .q-step--2, .q[data-step="1"] .q-send, .q[data-step="2"] .q-step--1 { display: none; }
+  .q[data-step="1"] .q-next, .q[data-step="2"] .q-back { display: block; }
+  .q-foot { min-height: 48px; justify-content: flex-end; gap: 4px; padding-left: 0; }
+  .q-note { display: none; }
+  .q-note:has(.q-error:not(:empty)), .q-note:has(.is-asking) { display: block; position: absolute; left: var(--lm); right: var(--lm); bottom: calc(var(--lm) + 64px); }
+}
+@media (max-width: 640px) {
+  .guide-v span { display: none; }
+  .q-step--2 { grid-template-columns: 1fr; grid-template-rows: auto auto auto minmax(0, 1fr); gap: clamp(14px, 3vh, 26px); }
+}
+
+@media (max-width: 360px) and (max-aspect-ratio: 4/5) { .land { --foot: 94px; --k: .24; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mark, .glass, .glass-label, .sheet-in > *, .is-open .sheet-in > * { transition: none; }
+  .sheet { clip-path: none; opacity: 0; transition: opacity .3s, visibility 0s .3s; }
+  .is-open .sheet { clip-path: none; opacity: 1; transition: opacity .3s; }
+}

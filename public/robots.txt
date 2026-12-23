@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://satsuma.studio/sitemap.xml
