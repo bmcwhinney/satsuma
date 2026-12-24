@@ -216,9 +216,9 @@
 .q-note { display: flex; align-items: center; min-width: 0; font-size: var(--t-small); font-weight: 400; line-height: 1.35; color: rgba(255, 255, 255, .78); }
 .q-note > p { position: relative; top: 1px; }   /* on Send's baseline */
 .q-error { color: var(--white); }
-/* Cloudflare's tick box, on the rare visit that shows it, takes the note's place until it is ticked */
+/* Cloudflare's tick box, on the rare visit that shows it, takes the note's place until it is ticked. Its inside is Cloudflare's own: only its shape and shadow are ours */
 .q-note .bot-check { position: absolute; width: 0; height: 0; margin: 0; overflow: hidden; }
-.q-note .bot-check.is-asking { position: static; flex: none; width: 300px; height: 65px; animation: ask .4s var(--ease); }
+.q-note .bot-check.is-asking { position: static; flex: none; width: 300px; height: 65px; border-radius: 20px; box-shadow: 0 18px 34px -16px rgba(0, 0, 0, .6), 0 4px 10px -4px rgba(0, 0, 0, .3); animation: ask .4s var(--ease); }
 .q-note:has(.is-asking) > p:not(.q-error) { display: none; }
 .is-asking + .q-error:not(:empty) { margin-left: 16px; }
 .bot-check.is-asking:has(+ .q-error:not(:empty)) { outline: 2px solid var(--orange); outline-offset: 2px; }   /* still to be ticked */
@@ -331,6 +331,7 @@
 }
 @media (max-width: 499px), (max-width: 620px) and (max-height: 1099px), (max-width: 640px) and (min-height: 481px) and (max-height: 1099px) {
   .q-note:has(.is-asking) { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .q-note .bot-check.is-asking { width: clamp(300px, 100%, 420px); }   /* as wide as the fields */
   .is-asking + .q-error:not(:empty) { margin-left: 0; }
   .q-note > p { top: 0; }
 }
