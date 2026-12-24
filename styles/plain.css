@@ -1,17 +1,27 @@
-/* Pages that are only words: privacy, page not found. The logo at the top, one column on Pith. */
+/* Pages that are only words: privacy, page not found. The logo at the top, the words on Pith. */
 .plain { min-height: 100svh; display: flex; flex-direction: column; padding: clamp(16px, 1.7vw, 32px); font-weight: 400; line-height: 1.5; }
 .plain header a { display: inline-block; }
 .plain header img { width: 132px; height: auto; }
-.plain main { width: 100%; max-width: 44rem; padding: clamp(64px, 11vw, 150px) 0 clamp(72px, 9vw, 120px); }
-.plain--short main { margin-top: auto; padding-bottom: 0; }
-.plain .display { color: var(--orange); margin-bottom: 20px; }
-.plain .date { color: var(--grey); font-size: var(--t-small); margin-bottom: 44px; }
-.plain h2 { margin: 48px 0 12px; color: var(--deep); font-size: var(--t-lg); font-weight: 500; line-height: 1.22; letter-spacing: -.02em; }
-.plain p + p, .plain p + ul, .plain ul + p { margin-top: 14px; }
-.plain ul { padding-left: 1.15em; list-style: disc; }
-.plain li + li { margin-top: 10px; }
-.plain li::marker { color: var(--orange); }
-.plain strong { font-weight: 500; }
 .plain main a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .plain main a:hover { color: var(--deep); }
-.plain footer { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); color: var(--grey); font-size: var(--t-small); line-height: 1.4; }
+
+/* Page not found: a headline and one line, at the bottom of the screen */
+.plain--short main { width: 100%; max-width: 44rem; margin-top: auto; padding-top: clamp(64px, 11vw, 150px); }
+.plain--short .display { color: var(--orange); margin-bottom: 20px; }
+
+/* Privacy: fine print. One size throughout, headings told apart by colour and weight, in as many columns as fit.
+   It stands where the wordmark stands on the landing page, over the same footer, so a desktop screen holds all of it. */
+.plain--fine { font-size: var(--t-fine); line-height: 1.45; }
+.plain--fine main { max-width: 116rem; margin-top: auto; padding: clamp(36px, 5vw, 72px) 0 24px; columns: 4 14.5rem; column-gap: clamp(24px, 3vw, 56px); color: var(--grey); }
+.plain--fine section { break-inside: avoid; padding-bottom: 1.5em; }
+@media (min-width: 66.25rem) { .plain--fine section:nth-of-type(7) { break-before: column; } }   /* four columns: evens out the last two */
+.plain--fine :is(h1, h2) { color: var(--deep); font-size: inherit; font-weight: 500; }
+.plain--fine :is(p, li) + :is(p, li), .plain--fine ul + p { margin-top: .4em; }
+.plain--fine a { position: relative; white-space: nowrap; }
+.plain--fine :is(main, footer) a::after { content: ""; position: absolute; inset: -10px -6px; }   /* easier to tap */
+.plain--fine footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; line-height: 1; }
+.plain--fine footer p { color: var(--grey); font-size: .625rem; line-height: 1.3; }
+.plain--fine footer a { flex: none; margin-bottom: -3px; padding-bottom: 3px; color: var(--deep); font-size: var(--t-small); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .45s var(--ease); }
+.plain--fine footer a:hover { background-size: 100% 1px; }
+@media (max-width: 760px) { .plain--fine footer p { font-size: .5625rem; } }
+@media (max-width: 700px) { .plain--fine footer { flex-direction: column-reverse; align-items: flex-start; gap: 14px; } }
