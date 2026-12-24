@@ -92,7 +92,7 @@ export default function Landing() {
       <GlassButton buttonRef={button} open={open} controls="contact" onClick={open ? hide : show}>
         <span className="glass-label glass-label--go" aria-hidden={open}>Contact</span><span className="glass-label glass-label--back" aria-hidden={!open}>Close</span>
       </GlassButton>
-      <span className="readout" aria-hidden="true" />
+      <span className="readout" aria-hidden="true"><i /><i /></span>
     </main>
   );
 }
