@@ -1,7 +1,7 @@
 /* Puts the loose letters on the page: the arrival, the pointer, and the drawing. The movement itself is in lib/letter-physics.ts.
 
    - Arrival: the construction draws itself while the letters hang loose over the page, then each is drawn home in turn.
-   - Pick one up and it hangs from exactly where it was held; throw it and it flies, knocks the edge of the page, and comes back.
+   - Pick one up and it hangs from the point it is held by, and knocks the others out of its way; throw it and it flies, and comes back.
    - Brush past with a mouse and they give slightly, which is how people find out they are loose.
    - While any letter is out of place the construction lines show through, as strong as the letter is far from home.
 

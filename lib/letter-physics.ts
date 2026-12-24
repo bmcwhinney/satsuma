@@ -1,13 +1,14 @@
 /* The letters of the logo as real objects: solid shapes cut from their own outlines, each with its true weight, balance point
    and resistance to turning (lib/letters.ts). No page code here; lib/loose-letters.ts draws it.
 
-   - Held: the point picked up stays exactly under the pointer. The letter hangs from it: it sags towards its heavier side,
-     and swings as the hand speeds up and slows down.
-   - Let go: it keeps the speed and turn it had. Thrown, it flies and knocks against the edge of the page before it turns for home.
+   - Held: it hangs from the pointer by the point picked up, on a short stiff spring. It follows the hand closely, swings as the hand
+     speeds up and slows down, and gives when another letter is in the way.
+   - Contact: solid, both ways. Letters knock, tip and shove each other, and pass the push along the word. The word fills the page, so
+     one in the way of the held letter hops up and over it. Nothing slides through anything.
+   - Let go: it keeps the speed and turn it had. Thrown, it flies and knocks against the others and the edge of the page before it turns for home.
    - Home: one curve, worked out in full as it sets off and then followed exactly (see plan). It leaves with the speed the letter has,
      takes the lowest arc that clears its neighbours, straightens on the way, lands from straight above and never passes its line.
-   - Contact: a letter in the hand or in the air pushes the others along their edges. They lean out of its way, up to a limit,
-     then let it pass; a critically damped pull brings them back.
+     The letters it knocked come back by themselves, critically damped, so they too come to rest on their line without passing it.
 
    Fixed steps of 1/240s, whatever the screen's refresh rate. Distances in pixels, y downwards; angles in radians, clockwise. */
 import { LETTERS } from "@/lib/letters";
@@ -16,12 +17,18 @@ export const STEP = 1 / 240;
 const TAU = Math.PI * 2;
 export const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
 
-const PULL = 12; // how briskly a pushed letter comes back, per second, for one of average weight
+const PULL = 12; // how briskly a knocked letter comes back, per second, for one of average weight
 const HOME = 13.5, LINE_UP = 1.35; // the same for the flight home; sideways and turning come right sooner than height, so it lands from straight above
-const UPRIGHT = 58, SAG = 18, SWING = 5; // in the hand: how firmly it is held upright, how far its weight tips it, how soon a swing dies
-const FIRM = 0.12; // how much the letters it pushes can turn it: they make way for the hand, not the hand for them
+const HOLD = 1000, SLACK = 50, LEAD = 0.7; // the hand: a spring and its damping, from the pointer to the point picked up, and how much of the hand's speed the letter takes on at once
+const REACH = 380; // stretched further than this, in the artwork's units, the spring pulls no harder
+const UPRIGHT = 90, SWING = 8, LEVER = 0.5; // in the hand: how firmly it is held upright, how soon a swing dies, and how much of a pull or a knock turns it
+const KNOCK = 0.42, RUB = 0.2; // two letters meeting: how much of the knock bounces back, and the friction between them
+const HOP = 0.9, ASIDE = 0.6, SPRY = 7000; // how much of a push from the side lifts a letter up and over, and of a push from above moves it along; and how fast it may go by that, in the artwork's units a second
+const LOOSE = 0.5; // damping while a knocked letter is still moving away. On the way back it is 1
+const SOLID = 0.35, SOFTEN = 0.4; // after letting go, the letters stay solid for a time, then let each other by, so that none is left wedged. In seconds
+const GIVE = 200; // how far one can then push another out of its place before it passes, in the artwork's units
+const FAST = 12000; // no letter goes faster than this, in the artwork's units a second
 const LINGER = 0.4; // how long a thrown letter may wait in the air for a clean way home, in seconds
-const GIVE = 200; // how far another letter can push one out of its place before it lets it pass, in the artwork's units
 
 // One step of a critically damped pull to 0, solved exactly: from rest it cannot pass 0, whatever the rate
 let at = 0, speed = 0;
@@ -29,6 +36,8 @@ const ease = (x: number, v: number, rate: number) => {
   const e = Math.exp(-rate * STEP), c = v + rate * x;
   at = (x + c * STEP) * e; speed = (v - rate * c * STEP) * e;
 };
+
+const upright = (b: Body) => (b.up = TAU * Math.round(b.a / TAU)); // the nearest way up, however often it has turned
 
 // The flight home, for one direction: (c0 + c1 t + c2 t^2 + c3 t^3) e^(-rate t). The first three are set by where the letter is, how fast
 // it is going and that it starts without a jolt; it is critically damped, so it stops at 0 without passing it. c3 is the arc
@@ -50,7 +59,8 @@ export type Body = {
   vx: number; vy: number; va: number;
   px: number; py: number; pa: number; // a step ago, to draw between steps
   ux: number; uy: number; ua: number; // how it moves in this step
-  up: number; // the nearest way up, however often it has turned
+  wx: number; wy: number; wa: number; // how it was moving when the step began
+  up: number; // the way up it is turning towards: whole turns
   flying: boolean; air: number; pace: number; way: Way | null; // in the air, for how many seconds more; then how briskly it goes home, and the curve it is on
   l: number; r: number; t: number; b: number; // the space it fills now
   tx: number; ty: number; im: number; ii: number; // for contact: the point it turns about, and how easily it moves and turns
@@ -60,14 +70,13 @@ type Contact = { a: Body | null; b: Body; nx: number; ny: number; x: number; y: 
 export class Letters {
   bodies: Body[] = LETTERS.map((l) => ({
     on: true, line: l.line, mass: l.mass, k2: 1, rate: PULL * Math.pow(l.mass, -0.16), reach: 0, solids: [], hx: 0, hy: 0, ox: 0, oy: 0, left: 0, right: 0, top: 0, bottom: 0,
-    x: 0, y: 0, a: 0, vx: 0, vy: 0, va: 0, px: 0, py: 0, pa: 0, ux: 0, uy: 0, ua: 0, up: 0, flying: false, air: 0, pace: 1, way: null, l: 0, r: 0, t: 0, b: 0, tx: 0, ty: 0, im: 0, ii: 0,
+    x: 0, y: 0, a: 0, vx: 0, vy: 0, va: 0, px: 0, py: 0, pa: 0, ux: 0, uy: 0, ua: 0, wx: 0, wy: 0, wa: 0, up: 0, flying: false, air: 0, pace: 1, way: null, l: 0, r: 0, t: 0, b: 0, tx: 0, ty: 0, im: 0, ii: 0,
   }));
   held = -1;
   target = { x: 0, y: 0 }; // the pointer
   private grip = { x: 0, y: 0 }; // where the letter is held, from its balance point
-  private hand = { x: 0, y: 0, sx: 0, sy: 0, vx: 0, vy: 0 }; // the pointer step by step, and smoothed over three hundredths of a second for its speed
-  private hard = 0; // how solid the letters are to each other
-  private fade = 0.2;
+  private hand = { x: 0, y: 0, vx: 0, vy: 0 }; // the pointer step by step, and its speed, smoothed over two hundredths of a second
+  private hard = 0; // how solid the letters are to each other: from 1 up, entirely
   private spare = 0;
   private unit = 1;
   private W = 0;
@@ -98,32 +107,25 @@ export class Letters {
     return this.bodies[i].solids.some((s) => s.X.every((X, m) => (x - X) * s.NX[m] + (y - s.Y[m]) * s.NY[m] < 0));
   }
 
-  // Take hold of a letter at a point. Caught in the air, its flight becomes swing about that point
+  // Take hold of a letter at a point
   grab(i: number, x: number, y: number) {
     const b = this.bodies[i], c = Math.cos(b.a), s = Math.sin(b.a), rx = b.hx + b.x - x, ry = b.hy + b.y - y;
-    b.a -= b.up; b.pa -= b.up; b.up = 0;
-    b.va = (rx * b.vy - ry * b.vx + b.k2 * b.va) / (b.k2 + rx * rx + ry * ry);
     this.grip = { x: -(c * rx + s * ry), y: -(c * ry - s * rx) };
     this.target = { x, y };
-    this.hand = { x, y, sx: x, sy: y, vx: 0, vy: 0 };
+    this.hand = { x, y, vx: 0, vy: 0 };
     this.held = i; b.way = null; b.flying = false;
   }
 
   // Let go. The faster it is thrown the longer it flies before it turns for home, unless it is thrown at its own gap: then it goes straight in
   drop(gently = false) {
-    const b = this.bodies[this.held], { hand } = this;
+    const b = this.bodies[this.held];
     if (!b) return;
-    hand.x = this.target.x; hand.y = this.target.y;
-    this.hang(b);
-    b.px = b.x; b.py = b.y;
-    const rx = b.hx + b.x - hand.x, ry = b.hy + b.y - hand.y;
-    b.va = gently ? 0 : clamp(b.va, -16, 16);
-    if (gently) hand.vx = hand.vy = 0;
-    b.vx = hand.vx - b.va * ry; b.vy = hand.vy + b.va * rx;
+    if (gently) b.vx = b.vy = b.va = 0;
+    b.va = clamp(b.va, -16, 16);
     const v = Math.hypot(b.vx, b.vy), k = Math.min(1, 4200 / (v || 1)), thrown = clamp((v - 250) / 1700, 0, 1), t = -b.y / b.vy;
     b.vx *= k; b.vy *= k;
     const aimed = b.y * b.vy < 0 && t < 0.5 && Math.abs(b.x + b.vx * t) < (b.right - b.left) / 2;
-    this.fade = 0.2;
+    this.hard = 1 + SOLID / SOFTEN;
     this.held = -1;
     if (aimed || !thrown) { b.pace = 1; this.plan(b); }
     else this.release(b, thrown * 0.3, 1);
@@ -189,26 +191,26 @@ export class Letters {
     return clamp(this.spare / STEP, 0, 1);
   }
 
-  // Where to draw a letter: how far the middle of its box is from home, and its turn. In the hand it is exactly where the pointer is
+  // Where to draw a letter: how far the middle of its box is from home, and its turn
   pose(i: number, k: number) {
     const b = this.bodies[i], w = b.way;
     let x = b.px + (b.x - b.px) * k, y = b.py + (b.y - b.py) * k, a = b.pa + (b.a - b.pa) * k;
     if (w && w.t > 0) { const t = w.t - STEP + k * STEP; x = follow(w.x, t); y = follow(w.y, t); a = follow(w.a, t) + b.up; }
     const c = Math.cos(a), s = Math.sin(a);
-    if (i === this.held) { x = this.target.x - b.hx - c * this.grip.x + s * this.grip.y; y = this.target.y - b.hy - s * this.grip.x - c * this.grip.y; }
     return { x: x + c * b.ox - s * b.oy - b.ox, y: y + s * b.ox + c * b.oy - b.oy, a: a - b.up };
   }
 
   private step(walls: boolean, handX: number, handY: number) {
     const { bodies } = this, held = this.bodies[this.held], on = bodies.filter((b) => b.on);
     if (held) this.hard = Math.min(1, this.hard + STEP * 14);
-    else if (!on.some((b) => b.flying)) this.hard = Math.max(0, this.hard - STEP / this.fade);
+    else if (!on.some((b) => b.flying)) this.hard = Math.max(0, this.hard - STEP / SOFTEN);
     for (const b of on) {
       b.px = b.x; b.py = b.y; b.pa = b.a;
+      b.wx = b.vx; b.wy = b.vy; b.wa = b.va;
       this.place(b);
+      b.tx = b.hx + b.x; b.ty = b.hy + b.y; b.im = 1 / b.mass; b.ii = b.im / b.k2;
       if (b === held) this.swing(b, handX, handY);
       else {
-        b.tx = b.hx + b.x; b.ty = b.hy + b.y; b.im = 1 / b.mass; b.ii = b.im / b.k2;
         // Its time in the air is up: it turns for home as soon as there is a way that stays on the page, and before long whatever happens
         if (b.flying && (b.air -= STEP) <= 0) this.plan(b, !walls || b.air < -LINGER);
         if (b.flying) this.fly(b);
@@ -221,25 +223,17 @@ export class Letters {
     if (walls) for (const b of on) if (b !== held) this.edges(b, contacts);
     if (contacts.length) this.solve(contacts, held);
     for (const b of on) {
-      b.a += b.ua * STEP;
-      if (b === held) this.hang(b);
-      else { b.x += b.ux * STEP; b.y += b.uy * STEP; }
-      if (walls && b.flying) this.keep(b);
+      b.x += b.ux * STEP; b.y += b.uy * STEP; b.a += b.ua * STEP;
+      if (walls && b !== held && !b.way) this.keep(b);
     }
   }
 
-  // No part of a letter in the air passes the edge of the page, or goes further past it than where it was let go
+  // No part of a letter passes the edge of the page, or goes further past it than where it was let go
   private keep(b: Body) {
     const { l, r, t, b: low } = b;
     this.place(b);
     b.x += Math.max(0, Math.min(0, l) - b.l) - Math.max(0, b.r - Math.max(this.W, r));
     b.y += Math.max(0, Math.min(0, t) - b.t) - Math.max(0, b.b - Math.max(this.H, low));
-  }
-
-  // Put the point it is held by where the hand is
-  private hang(b: Body) {
-    const c = Math.cos(b.a), s = Math.sin(b.a), { grip, hand } = this;
-    b.x = hand.x - b.hx - c * grip.x + s * grip.y; b.y = hand.y - b.hy - s * grip.x - c * grip.y;
   }
 
   // Lay the letter's shapes out where it is now
@@ -253,17 +247,16 @@ export class Letters {
     }
   }
 
-  // In the hand: a pendulum hung from the point it was picked up by. Its weight tips it, and every change in the hand's speed swings it
+  // In the hand: the spring pulls the letter along by the point it was picked up by, and swings it. Its damping is towards the hand's own speed, so it hardly trails
   private swing(b: Body, handX: number, handY: number) {
-    const { hand } = this, rx = b.hx + b.x - hand.x, ry = b.hy + b.y - hand.y, arm = b.k2 + rx * rx + ry * ry, { vx, vy } = hand;
-    b.tx = hand.x; b.ty = hand.y; b.im = 0; b.ii = FIRM / (b.mass * arm);
-    b.ux = (handX - hand.x) / STEP; b.uy = (handY - hand.y) / STEP;
+    const { grip, hand } = this, c = Math.cos(b.a), s = Math.sin(b.a), gx = c * grip.x - s * grip.y, gy = s * grip.x + c * grip.y;
+    hand.vx += ((handX - hand.x) / STEP - hand.vx) * STEP * 50; hand.vy += ((handY - hand.y) / STEP - hand.vy) * STEP * 50;
     hand.x = handX; hand.y = handY;
-    ease(hand.sx - handX, hand.vx, 70); hand.sx = handX + at; hand.vx = speed;
-    ease(hand.sy - handY, hand.vy, 70); hand.sy = handY + at; hand.vy = speed;
-    b.va += (ry * (hand.vx - vx) - rx * (hand.vy - vy)) / arm + UPRIGHT * (((SAG / UPRIGHT) * Math.sqrt(b.k2) * rx) / arm - Math.sin(b.a)) * STEP;
-    b.va *= Math.exp(-SWING * STEP);
-    b.ua = b.va; b.vx = hand.vx; b.vy = hand.vy;
+    const dx = handX - b.hx - b.x - gx, dy = handY - b.hy - b.y - gy, pull = HOLD * Math.min(1, (REACH * this.unit) / (Math.hypot(dx, dy) || 1));
+    const ax = dx * pull - (b.vx - b.va * gy - hand.vx * LEAD) * SLACK, ay = dy * pull - (b.vy + b.va * gx - hand.vy * LEAD) * SLACK;
+    b.vx += ax * STEP; b.vy += ay * STEP;
+    b.va += (((gx * ay - gy * ax) / b.k2) * LEVER - (b.a - upright(b)) * UPRIGHT - b.va * SWING) * STEP;
+    b.ux = b.vx; b.uy = b.vy; b.ua = b.va; b.ii *= LEVER;
   }
 
   // In the air: nothing acts on it but a little drag
@@ -273,7 +266,7 @@ export class Letters {
     b.ux = b.vx; b.uy = b.vy; b.ua = b.va;
   }
 
-  // On the way home: along the curve. Nothing can push it off
+  // On the way home: along the curve. Only the hand can knock it off
   private fall(b: Body, w: Way) {
     w.t += STEP;
     b.vx = b.ux = (follow(w.x, w.t) - b.x) / STEP; b.vy = b.uy = (follow(w.y, w.t) - b.y) / STEP; b.va = b.ua = (follow(w.a, w.t) + b.up - b.a) / STEP;
@@ -281,11 +274,13 @@ export class Letters {
     if (Math.hypot(b.x, b.y) < 0.5 && Math.hypot(b.vx, b.vy) < 8 && Math.abs(b.a - b.up) < 0.002) b.way = null; // home: loose again
   }
 
-  // Pushed out of place: pulled straight back, critically damped
+  // Out of its place: pulled straight back, critically damped, so it comes to rest on its line without passing it. Knocked, it moves off more freely than it returns
   private back(b: Body) {
-    ease(b.x, b.vx, b.rate); b.ux = (at - b.x) / STEP; b.vx = speed;
-    ease(b.y, b.vy, b.rate); b.uy = (at - b.y) / STEP; b.vy = speed;
-    ease(b.a - b.up, b.va, b.rate); b.ua = (at + b.up - b.a) / STEP; b.va = speed;
+    const w = b.rate, turn = b.a - upright(b), free = this.hard > 0, soft = 1 - 2 * LOOSE * w * STEP;
+    if (free && b.x * b.vx + b.y * b.vy > 0) { b.ux = b.vx = b.vx * soft - w * w * b.x * STEP; b.uy = b.vy = b.vy * soft - w * w * b.y * STEP; }
+    else { ease(b.x, b.vx, w); b.ux = (at - b.x) / STEP; b.vx = speed; ease(b.y, b.vy, w); b.uy = (at - b.y) / STEP; b.vy = speed; }
+    if (free && turn * b.va > 0) b.ua = b.va = b.va * soft - w * w * turn * STEP;
+    else { ease(turn, b.va, w); b.ua = (at - turn) / STEP; b.va = speed; }
   }
 
   // Two letters: for each pair of shapes, the side that comes nearest to parting them, and the points of the other that lie along it
@@ -314,10 +309,13 @@ export class Letters {
         const u = clamp(end ? u1 : u0, 0, long), k = u0 === u1 ? end : clamp((u - u0) / (u1 - u0), 0, 1);
         const x = o.X[facing] + (o.X[e] - o.X[facing]) * k, y = o.Y[facing] + (o.Y[e] - o.Y[facing]) * k;
         const gap = (x - s.X[side]) * nx + (y - s.Y[side]) * ny;
-        if (gap < near) this.touch(out, a, b, flip ? -nx : nx, flip ? -ny : ny, x - (nx * gap) / 2, y - (ny * gap) / 2, gap, 0.1);
+        if (gap < near) this.touch(out, a, b, flip ? -nx : nx, flip ? -ny : ny, x - (nx * gap) / 2, y - (ny * gap) / 2, gap, KNOCK);
       }
     }
     for (let n = first; n < out.length; n++) out[n].most /= out.length - first; // the limit is for the letter, however many points it touches at
+    // The hand can knock a letter off its way home: it flies on from there, and finds another
+    const other = a === this.bodies[this.held] ? b : b === this.bodies[this.held] ? a : null;
+    if (other?.way && out.slice(first).some((c) => c.live)) this.release(other, 0.1, 1);
   }
 
   // The edge of the page: a thrown letter knocks against it and loses half its speed
@@ -335,9 +333,12 @@ export class Letters {
     const rb = (x - b.tx) * ny - (y - b.ty) * nx, ra = a ? (x - a.tx) * ny - (y - a.ty) * nx : 0;
     const k = b.im + b.ii * rb * rb + (a ? a.im + a.ii * ra * ra : 0);
     if (!k) return;
-    const meeting = -(b.vx * nx + b.vy * ny + b.va * rb - (a ? a.vx * nx + a.vy * ny + a.va * ra : 0));
-    // They may close the gap in this step and no more; if they overlap, they part. Pushed as hard as its own pull home at the limit, a letter gives no further
-    const light = !a || a.im === 0 || b.im > a.im ? b : a, most = a ? this.hard * light.mass * light.rate ** 2 * GIVE * this.unit * STEP : Infinity;
+    // They bounce by the speed they met at, not by what has pulled them together in this step: so letters that lean on each other lie still
+    const meeting = -(b.wx * nx + b.wy * ny + b.wa * rb - (a ? a.wx * nx + a.wy * ny + a.wa * ra : 0));
+    // They may close the gap in this step and no more; if they overlap, they part. One on its way home is let by, and so are all of them once they soften:
+    // pushed as hard as its own pull home at the limit, a letter gives no further
+    const light = !a || a.im === 0 || b.im > a.im ? b : a, soft = a && (this.hard < 1 || a.way || b.way);
+    const most = soft ? Math.min(1, this.hard) * light.mass * light.rate ** 2 * GIVE * this.unit * STEP : Infinity;
     out.push({ a, b, nx, ny, x, y, ra, rb, k, want: gap > 0 ? -gap / STEP : Math.min(-gap * 40, 1200), live: gap <= 0.3, back: meeting > 150 ? bounce * meeting : 0, most, pu: 0, pv: 0, pt: 0 });
   }
 
@@ -363,16 +364,27 @@ export class Letters {
       // Friction, along the edge
       const qb = (c.x - b.tx) * -nx - (c.y - b.ty) * ny, qa = a ? (c.x - a.tx) * -nx - (c.y - a.ty) * ny : 0;
       const kt = b.im + b.ii * qb * qb + (a ? a.im + a.ii * qa * qa : 0), rub = b.vx * ny - b.vy * nx + b.va * qb - (a ? a.vx * ny - a.vy * nx + a.va * qa : 0);
-      const wt = c.pt, most = 0.25 * c.pv; c.pt = clamp(wt - rub / kt, -most, most); const jt = c.pt - wt;
+      const wt = c.pt, most = RUB * c.pv; c.pt = clamp(wt - rub / kt, -most, most); const jt = c.pt - wt;
       b.vx += jt * ny * b.im; b.vy -= jt * nx * b.im; b.va += jt * qb * b.ii;
       if (a) { a.vx -= jt * ny * a.im; a.vy += jt * nx * a.im; a.va -= jt * qa * a.ii; }
     }
-    // The word fills the page, with no room sideways: a letter in the way of the held one hops up and over
-    if (held) for (const c of list) {
-      const o = c.a === held ? c.b : c.b === held ? c.a : null;
-      if (o) o.vy -= Math.abs(c.nx) * c.pv * 0.9 * o.im;
+    // There is no room to be pushed into, so a letter in the way of the held one, or of one on its way home, hops up and over it.
+    // Of two that have changed places, the one further from home goes over. Pressed from above, a letter moves along to the gap the held one has left
+    for (const { a, b, nx, ny, pv } of list) {
+      if (!a || !pv) continue;
+      const passed = a.line === b.line && (a.hx - b.hx) * (a.tx - b.tx) < 0;
+      const o = a === held || a.way ? b : b === held || b.way ? a : !passed ? null : Math.hypot(a.x, a.y) > Math.hypot(b.x, b.y) ? a : b;
+      if (!o) continue;
+      const most = SPRY * this.unit, push = pv * o.im;
+      if (o.vy > -most) o.vy = Math.max(-most, o.vy - Math.abs(nx) * push * HOP);
+      if (a !== held && b !== held) continue;
+      const side = Math.sign(a.line === b.line ? held!.hx - o.hx : o.tx - held!.tx), along = o.vx * side;
+      if (along < most) o.vx = side * Math.min(most, along + Math.max(0, o === b ? ny : -ny) * push * ASIDE);
     }
-    for (const b of this.bodies) b.va = clamp(b.va, -18, 18);
+    for (const b of this.bodies) {
+      const v = Math.hypot(b.vx, b.vy), k = Math.min(1, (FAST * this.unit) / (v || 1));
+      b.vx *= k; b.vy *= k; b.va = clamp(b.va, -18, 18);
+    }
   }
 
   still() {
