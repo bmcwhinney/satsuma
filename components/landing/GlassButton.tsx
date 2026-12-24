@@ -12,6 +12,18 @@ const LENS = [
   { c: "b", k: 0.86, m: "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" },
 ];
 
+// Where the pointer is, from -1 to 1 across the glass
+const at = (el: HTMLElement, x: string, y: string) => { el.style.setProperty("--px", x); el.style.setProperty("--py", y); };
+export const lean = {
+  onPointerMove: (e: PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    at(e.currentTarget, (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3), (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+  },
+  onPointerLeave: (e: PointerEvent<HTMLButtonElement>) => at(e.currentTarget, "0", "0"),
+};
+export const Light = () => <span className="glass-light" aria-hidden="true"><i /></span>;
+
 export default function GlassButton({ open, controls, onClick, buttonRef, children }: { open: boolean; controls: string; onClick: () => void; buttonRef: React.RefObject<HTMLButtonElement | null>; children: ReactNode }) {
   const filter = useRef<SVGFilterElement>(null);
   const [lens, setLens] = useState(false);
@@ -26,15 +38,6 @@ export default function GlassButton({ open, controls, onClick, buttonRef, childr
     for (const n of [f, img]) { n.setAttribute("width", String(w)); n.setAttribute("height", String(h)); }
     setLens(true);
   }, [buttonRef]);
-
-  // Where the pointer is, from -1 to 1 across the glass
-  const lean = (e: PointerEvent<HTMLButtonElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const el = e.currentTarget, r = el.getBoundingClientRect();
-    el.style.setProperty("--px", (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
-    el.style.setProperty("--py", (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
-  };
-  const rest = (e: PointerEvent<HTMLButtonElement>) => { e.currentTarget.style.setProperty("--px", "0"); e.currentTarget.style.setProperty("--py", "0"); };
 
   return (
     <>
@@ -51,8 +54,8 @@ export default function GlassButton({ open, controls, onClick, buttonRef, childr
           <feBlend in="rg" in2="b" mode="screen" />
         </filter>
       </svg>
-      <button ref={buttonRef} type="button" className={`glass land-contact${lens ? " has-lens" : ""}`} aria-expanded={open} aria-controls={controls} onClick={onClick} onPointerMove={lean} onPointerLeave={rest}>
-        <span className="glass-light" aria-hidden="true"><i /></span>
+      <button ref={buttonRef} type="button" className={`glass land-contact${lens ? " has-lens" : ""}`} aria-expanded={open} aria-controls={controls} onClick={onClick} {...lean}>
+        <Light />
         {children}
       </button>
     </>

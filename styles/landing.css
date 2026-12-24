@@ -82,8 +82,6 @@
 /* ---------- Buttons ---------- */
 .pill { appearance: none; border: 0; --pad: 30px; min-height: var(--bar); padding: 0 var(--pad) 1px; border-radius: var(--r-pill); background: var(--deep); color: var(--white); font-size: var(--t-body); font-weight: 400; line-height: 1; cursor: pointer; transition: background-color .4s var(--ease), color .4s var(--ease), scale .3s var(--ease); }
 .pill:active { scale: .97; }
-.pill--orange { background: var(--orange); color: var(--white); font-weight: 500; }   /* never dark text: between orange and Ultramarine it turns muddy */
-.pill--orange:hover { background: var(--white); color: var(--deep); }
 .pill[disabled] { opacity: .6; cursor: progress; }
 
 /* ---------- Glass: the Contact button ----------
@@ -103,7 +101,7 @@
 }
 .glass.has-lens { -webkit-backdrop-filter: blur(1px) url(#glass-contact) saturate(1.2); backdrop-filter: blur(1px) url(#glass-contact) saturate(1.2); }
 /* The rim: a bright line that is strongest where the light falls, top left and bottom right, and turns with the pointer */
-.glass::before {
+.glass::before, .pill--orange::before {
   content: ""; position: absolute; inset: 0; z-index: 3; padding: 1.25px; border-radius: inherit; pointer-events: none;
   background: conic-gradient(from calc(-58deg + var(--px) * 22deg) at 50% 50%, #fff, rgba(255, 255, 255, .55) 12%, rgba(255, 255, 255, .1) 24%, rgba(255, 255, 255, .28) 40%, #fff 52%, rgba(255, 255, 255, .5) 64%, rgba(255, 255, 255, .08) 78%, rgba(255, 255, 255, .5) 92%, #fff);
   opacity: calc(.7 + .3 * var(--tint));
@@ -121,6 +119,23 @@
 .glass-label { grid-area: 1 / 1; position: relative; z-index: 2; transition: transform .75s var(--turn); }
 .glass-label--back { transform: translateY(var(--bar)); }
 @media (hover: hover) { .glass:hover { --give: 1.035; } .glass:hover .glass-light { opacity: 1; } }
+/* Next and Send enquiry: the same glass in a softened orange, deepest behind the words. It is not see-through, as Ultramarine behind orange turns it brown */
+.pill--orange {
+  --px: 0; --py: 0; --give: 1;
+  position: relative; isolation: isolate; overflow: hidden;
+  color: var(--white); font-weight: 500;     /* never dark text on orange */
+  background: radial-gradient(70% 90% at 50% 50%, #DE6A2D 30%, #E37236 100%);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2), 0 18px 34px -16px rgba(0, 0, 0, .6), 0 4px 10px -4px rgba(0, 0, 0, .3);
+  translate: calc(var(--px) * 3px) calc(var(--py) * 2.5px); scale: var(--give);
+  transition: translate .6s var(--spring), scale .7s var(--spring), opacity .3s;
+}
+.pill--orange::before { opacity: .55; }
+.pill--orange::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; box-shadow: inset 0 2px 2px -1px rgba(255, 255, 255, .32), inset 0 -2px 2px -1px rgba(255, 255, 255, .2), inset 0 -9px 13px -10px rgba(255, 196, 150, .42), inset 0 9px 13px -12px rgba(255, 220, 196, .4); }
+.pill--orange .glass-light { z-index: -1; }
+.pill--orange .glass-light i { background: radial-gradient(closest-side, rgba(255, 176, 124, .3), rgba(255, 176, 124, 0)); }
+@media (hover: hover) { .pill--orange:not([disabled]):hover { --give: 1.035; } .pill--orange:not([disabled]):hover .glass-light { opacity: 1; } }
+.pill--orange:not([disabled]):active { scale: .955; transition-duration: .6s, .16s, .3s; }
+.pill--orange[disabled] { translate: none; opacity: 1; }   /* it says "Sending"; faded, it would turn brown */
 .glass:active { --give: .955; transition-duration: .6s, .16s, .4s, .5s, .3s; }
 .is-open .glass { --tint: .24; color: var(--white); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2), 0 18px 34px -16px rgba(0, 0, 0, .6), 0 4px 10px -4px rgba(0, 0, 0, .3); }
 .glass:not(.is-open *) { transition: translate .6s var(--spring), scale .7s var(--spring), color .3s .86s var(--ease), box-shadow .5s .7s var(--ease), --tint .3s .84s linear; }
@@ -346,7 +361,7 @@
 @media (max-width: 360px) and (max-aspect-ratio: 4/5) { .land { --k: .24; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .mark, .glass, .glass-label, .sheet-in > *, .is-open .sheet-in > * { transition: none; }
+  .mark, .glass, .pill--orange, .glass-label, .sheet-in > *, .is-open .sheet-in > * { transition: none; }
   .q-field > p, .q-note .bot-check.is-asking { animation: none; }
   .q-field label::after { transition: none; }
   .sheet { clip-path: none; opacity: 0; transition: opacity .3s, visibility 0s .3s; }

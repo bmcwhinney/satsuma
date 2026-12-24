@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Light, lean } from "@/components/landing/GlassButton";
 import { startBotCheck, type BotCheck } from "@/lib/turnstile";
 import { BUDGETS, ERRORS, REQUIRED, SERVICES, readBrief, sendEnquiry, valid, type Required } from "@/lib/enquiry";
 
@@ -108,8 +109,8 @@ export default function ContactForm({ open, onSent }: { open: boolean; onSent: (
           {!error && <p>Your details are used only to respond to your enquiry.</p>}
         </div>
         <button type="button" className="q-back" onClick={() => setStep(1)}>Back</button>
-        <button type="button" className="pill pill--orange q-next" onClick={() => { setStep(2); second.current?.focus({ preventScroll: true }); }}>Next</button>
-        <button type="submit" className="pill pill--orange q-send" disabled={busy}>{busy ? "Sending" : "Send enquiry"}</button>
+        <button type="button" className="pill pill--orange q-next" onClick={() => { setStep(2); second.current?.focus({ preventScroll: true }); }} {...lean}><Light />Next</button>
+        <button type="submit" className="pill pill--orange q-send" disabled={busy} {...lean}><Light />{busy ? "Sending" : "Send enquiry"}</button>
       </div>
     </form>
   );
