@@ -6,6 +6,8 @@
   --foot: 34px;                                                    /* Fine print under the logo */
   --w: min(100vw - var(--lm) * 2, 260vh);                          /* The logo fills the width, up to half the height */
   --h: calc(var(--w) * .19114);                                    /* 742 / 3882 */
+  --bar: 54px;                                                     /* Height of the buttons, and of the row they stand in */
+  --t-lg: 1.25rem;                                                 /* The statement keeps its smallest size here, on the page and on the sheet */
   --turn: cubic-bezier(.62, 0, .08, 1);
   --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
   --hair: color-mix(in srgb, var(--deep) 17%, transparent);         /* Gridlines: felt more than seen */
@@ -57,7 +59,7 @@
 /* ---------- The words ---------- */
 /* The first line shares its baseline with the word Contact: --drop is the label's baseline inside the button, less the line's own */
 .land-line { --drop: 15px; position: absolute; left: var(--lm); top: calc(var(--lm) + var(--drop)); width: min(22.8em, 100vw - var(--lm) * 2 - 138px); color: var(--deep); font-size: var(--t-body); font-weight: 500; line-height: 1.3; letter-spacing: -.01em; text-wrap: balance; pointer-events: none; }
-@media (min-width: 480px) { .land-line { --drop: 13px; font-size: 1.25rem; line-height: 1.24; letter-spacing: -.02em; } }
+@media (min-width: 480px) { .land-line { --drop: 13px; font-size: var(--t-lg); line-height: 1.24; letter-spacing: -.02em; } }
 .land-foot { position: absolute; left: var(--lm); right: var(--lm); bottom: var(--lm); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; font-size: var(--t-small); font-weight: 400; line-height: 1; }
 .land-foot p { color: var(--grey); font-size: .625rem; line-height: 1.3; }   /* 10px: the legal line, below everything else on the page */
 .land-foot p a { margin-left: .5em; white-space: nowrap; }
@@ -78,7 +80,7 @@
 @keyframes land-late { to { opacity: 1; transform: none; } }
 
 /* ---------- Buttons ---------- */
-.pill { appearance: none; border: 0; min-height: 48px; padding: 0 24px 1px; border-radius: var(--r-pill); background: var(--deep); color: var(--white); font-size: var(--t-body); font-weight: 400; line-height: 1; cursor: pointer; transition: background-color .4s var(--ease), color .4s var(--ease), scale .3s var(--ease); }
+.pill { appearance: none; border: 0; --pad: 30px; min-height: var(--bar); padding: 0 var(--pad) 1px; border-radius: var(--r-pill); background: var(--deep); color: var(--white); font-size: var(--t-body); font-weight: 400; line-height: 1; cursor: pointer; transition: background-color .4s var(--ease), color .4s var(--ease), scale .3s var(--ease); }
 .pill:active { scale: .97; }
 .pill--orange { background: var(--orange); color: var(--white); font-weight: 500; }   /* never dark text: between orange and Ultramarine it turns muddy */
 .pill--orange:hover { background: var(--white); color: var(--deep); }
@@ -90,7 +92,7 @@
 @property --tint { syntax: "<number>"; inherits: true; initial-value: 1; }
 .glass {
   --px: 0; --py: 0; --give: 1; --tint: 1;
-  appearance: none; border: 0; margin: 0; padding: 0 30px 1px; min-height: 54px; border-radius: var(--r-pill); isolation: isolate; cursor: pointer;
+  appearance: none; border: 0; margin: 0; padding: 0 30px 1px; min-height: var(--bar); border-radius: var(--r-pill); isolation: isolate; cursor: pointer;
   display: grid; justify-items: center; align-items: center; overflow: hidden;
   color: var(--deep); font-size: var(--t-body); font-weight: 400; line-height: 1;     /* the blue of the line beside it */
   background: linear-gradient(180deg, rgba(255, 255, 255, calc(.34 * var(--tint))), rgba(255, 255, 255, calc(.06 * var(--tint))) 46%, rgba(255, 255, 255, calc(.2 * var(--tint))));
@@ -117,17 +119,18 @@
 .glass-light { position: absolute; z-index: 1; left: 50%; top: 50%; width: 130px; height: 90px; margin: -45px 0 0 -65px; opacity: 0; translate: calc(var(--px) * 48px) calc(var(--py) * 20px); transition: opacity .5s var(--ease); pointer-events: none; }
 .glass-light i { display: block; height: 100%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0)); opacity: var(--tint); }
 .glass-label { grid-area: 1 / 1; position: relative; z-index: 2; transition: transform .75s var(--turn); }
-.glass-label--back { transform: translateY(54px); }
+.glass-label--back { transform: translateY(var(--bar)); }
 @media (hover: hover) { .glass:hover { --give: 1.035; } .glass:hover .glass-light { opacity: 1; } }
 .glass:active { --give: .955; transition-duration: .6s, .16s, .4s, .5s, .3s; }
 .is-open .glass { --tint: .24; color: var(--white); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2), 0 18px 34px -16px rgba(0, 0, 0, .6), 0 4px 10px -4px rgba(0, 0, 0, .3); }
 .glass:not(.is-open *) { transition: translate .6s var(--spring), scale .7s var(--spring), color .3s .86s var(--ease), box-shadow .5s .7s var(--ease), --tint .3s .84s linear; }
-.is-open .glass-label--go { transform: translateY(-54px); }
+.is-open .glass-label--go { transform: translateY(calc(var(--bar) * -1)); }
 .is-open .glass-label--back { transform: none; }
 .land-contact { position: absolute; right: var(--lm); top: var(--lm); z-index: 5; }
 /* The narrowest phones */
 @media (max-width: 359px) {
-  .glass { padding: 0 20px 1px; min-height: 48px; }
+  .land { --bar: 48px; }
+  .glass { padding: 0 20px 1px; }
   .land-line { --drop: 14px; font-size: var(--t-ui); width: calc(100vw - var(--lm) * 2 - 112px); }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -143,52 +146,74 @@
 /* Once the blue has reached it, the logo steps back to make room for the form */
 .is-open .mark { transform: translateY(var(--foot)) scale(var(--k)); transition: transform .85s .5s var(--turn); }
 .land { --k: .115; }
-.sheet-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--lm); padding: var(--lm); }
-.sheet-head { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
-.sheet-head .lg { max-width: 22em; color: rgba(255, 255, 255, .78); }
-.sheet-mail { font-size: var(--t-lg); letter-spacing: -.02em; font-weight: 400; line-height: 1.22; }
+/* Three equal columns: the heading, then the two of the form. The statement and the two questions beside it share one size and one baseline */
+.sheet-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--lm); padding: var(--lm); }
+.sheet-head { display: flex; flex-direction: column; align-items: flex-start; }
+.sheet .display { margin-left: -.054em; line-height: var(--bar); white-space: nowrap; }   /* centred on the button across from it, its S starting where the logo's does */
+.sheet .lg { margin-top: 24px; max-width: 22em; line-height: 1.2; text-wrap: balance; }
+.sheet-head .lg { color: rgba(255, 255, 255, .78); }
+.sheet-mail { margin-top: 14px; font-size: var(--t-lg); letter-spacing: -.02em; font-weight: 400; line-height: 1.2; }
 .sheet-in > * { opacity: 0; transform: translateY(14px); transition: opacity .3s, transform .3s; }
 .is-open .sheet-in > * { opacity: 1; transform: none; transition: opacity .7s .6s var(--ease), transform .9s .6s var(--ease); }
 .is-open .sheet-in > :last-child { transition-delay: .72s; }
 .sheet :focus-visible, .land-contact:focus-visible { outline-color: var(--orange); }
 
 /* ---------- The form ---------- */
-.q { display: flex; flex-direction: column; min-height: 0; max-width: 860px; padding-top: calc(54px + clamp(12px, 4vh, 44px)); gap: clamp(20px, 5vh, 52px); }
-.q-step { display: grid; gap: clamp(18px, 4.2vh, 42px) var(--lm); outline: none; }
-.q-step--2 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); align-items: start; flex: 1 1 auto; min-height: 0; max-height: 400px; }
-/* The message takes the room that is left, so the form always fills the page and never passes it */
-.q-field--message { grid-column: 1 / -1; align-self: stretch; display: flex; flex-direction: column; min-height: 0; }
+/* Questions, details and the last row, spread evenly down the page. --g is the space between two fields.
+   Every line of text here is a whole number of pixels high (24, 22, 19, 18), so each row sets exactly like the one above it */
+.q { --g: clamp(24px, 7.8vh - 16px, 60px); grid-column: 2 / -1; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 0; padding-top: calc(var(--bar) + 24px); }
+.q-step { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g) var(--lm); outline: none; }
+@supports (row-gap: round(1px, 1px)) { .q-step { row-gap: round(var(--g), 1px); } }
+/* The message stands beside the three short answers and ends on the same line as the last */
+.q-field--message { grid-column: 2; grid-row: 1 / span 3; display: flex; flex-direction: column; min-height: 0; }
 .q .q-field--message label { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .q fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-.q legend { padding: 0; margin-bottom: 14px; font-size: var(--t-lg); font-weight: 400; line-height: 1.22; letter-spacing: -.02em; }
-.q-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.q legend { padding: 0; margin-bottom: 14px; font-size: var(--t-lg); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; }
+.q-pills { display: flex; flex-wrap: wrap; gap: 6px; max-width: 400px; }   /* two rows each, side by side */
 .q-pills label { position: relative; cursor: pointer; }
 .q-pills input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.q-pills span { display: block; padding: 11px 17px 12px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .1); font-size: var(--t-ui); font-weight: 400; line-height: 1.25; white-space: nowrap; transition: background-color .35s var(--ease), color .35s var(--ease); }
+.q-pills span { display: block; padding: 11px 17px 12px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .1); font-size: var(--t-ui); font-weight: 400; line-height: calc(19 / 15); white-space: nowrap; transition: background-color .35s var(--ease), color .35s var(--ease); }
 .q-pills label:hover span { background: rgba(255, 255, 255, .2); }
 .q-pills input:checked + span { background: var(--white); color: var(--deep); }
 .q-pills input:focus-visible + span { outline: 2px solid var(--orange); outline-offset: 2px; }
+.q-field { position: relative; }
 .q-field label { display: block; cursor: text; border-bottom: 1px solid rgba(255, 255, 255, .34); transition: border-color .3s; }
 .q-field label:hover { border-color: rgba(255, 255, 255, .6); }
-.q-field label:focus-within { border-color: var(--white); box-shadow: 0 1px 0 var(--white); }
-.q-field label > span { display: block; font-size: var(--t-small); font-weight: 400; line-height: 1.4; color: rgba(255, 255, 255, .78); }
-.q-field input, .q-field textarea { appearance: none; -webkit-appearance: none; display: block; width: 100%; margin: 0; border: 0; border-radius: 0; outline: none; background: transparent; color: var(--white); caret-color: var(--orange); padding: 5px 0 11px; font-family: var(--sans); font-size: var(--t-lg); font-weight: 400; line-height: 1.25; letter-spacing: -.02em; }
-.q-field textarea { resize: none; flex: 1; min-height: 1.25em; overflow-y: auto; scrollbar-width: none; }
+/* The field you are in: its line is drawn over in white, from the left, as the links on the page are underlined */
+.q-field label::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--white); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s var(--ease); pointer-events: none; }
+.q-field label:focus-within::after { transform: none; }
+.q-field label > span { display: block; font-size: var(--t-small); font-weight: 400; line-height: calc(18 / 13); color: rgba(255, 255, 255, .78); }
+.q-field input, .q-field textarea { appearance: none; -webkit-appearance: none; display: block; width: 100%; margin: 0; border: 0; border-radius: 0; outline: none; background: transparent; color: var(--white); caret-color: var(--orange); padding: 6px 0 11px; font-family: var(--sans); font-size: var(--t-body); font-weight: 400; line-height: calc(22 / 17); letter-spacing: -.01em; text-overflow: ellipsis; }
+/* A long message fades out at the line rather than being cut through a row of words */
+.q-field textarea { resize: none; flex: 1; min-height: calc(22em / 17 + 17px); overflow-y: auto; scrollbar-width: none; mask-image: linear-gradient(transparent 1px, #000 9px calc(100% - 12px), transparent calc(100% - 2px)); }
 .q-field input:-webkit-autofill { -webkit-text-fill-color: var(--white); transition: background-color 99999s; }
 .q-field > p, .q-error:not(:empty) { display: flex; align-items: center; gap: 8px; font-size: var(--t-small); font-weight: 400; line-height: 1.35; }
-.q-field > p { margin-top: 8px; }
+/* What is missing is asked for in the label's own place, so nothing on the page moves */
+.q-field > p { position: absolute; left: 0; top: 0; line-height: calc(18 / 13); white-space: nowrap; pointer-events: none; animation: ask .4s var(--ease); }
+.q-field.is-invalid label > span { opacity: 0; }
+@keyframes ask { from { opacity: 0; } }
 .q-field > p::before, .q-error:not(:empty)::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
 .q-field.is-invalid label { border-color: var(--orange); }
-.q-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.q-note { font-size: var(--t-small); font-weight: 400; line-height: 1.35; color: rgba(255, 255, 255, .78); }
+.q-field.is-invalid label::after { background: var(--orange); }
+/* The last row keeps its height whatever it has to say, so nothing on the page moves */
+.q-foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: var(--bar); }
+.q-note { display: flex; align-items: center; min-width: 0; font-size: var(--t-small); font-weight: 400; line-height: 1.35; color: rgba(255, 255, 255, .78); }
+.q-note > p { position: relative; top: 1px; }   /* on Send's baseline */
 .q-error { color: var(--white); }
-.q-send { flex: none; }
+/* Cloudflare's tick box, on the rare visit that shows it, takes the note's place until it is ticked */
+.q-note .bot-check { position: absolute; width: 0; height: 0; margin: 0; overflow: hidden; }
+.q-note .bot-check.is-asking { position: static; flex: none; width: 300px; height: 65px; animation: ask .4s var(--ease); }
+.q-note:has(.is-asking) > p:not(.q-error) { display: none; }
+.is-asking + .q-error:not(:empty) { margin-left: 16px; }
+.bot-check.is-asking:has(+ .q-error:not(:empty)) { outline: 2px solid var(--orange); outline-offset: 2px; }   /* still to be ticked */
+.q-send { flex: none; min-width: calc(105px + 2 * var(--pad)); }   /* the same width while it says "Sending" */
 .q-back, .q-next { display: none; }
-.q-back { appearance: none; border: 0; background: none; min-height: 48px; padding: 0 14px; font-size: var(--t-body); font-weight: 400; cursor: pointer; }
+.q-back { appearance: none; border: 0; background: none; min-height: var(--bar); padding: 0 14px; font-size: var(--t-body); font-weight: 400; cursor: pointer; }
 /* Sent: the thanks take the heading's place */
-.q-done { grid-column: 1; align-self: start; display: grid; gap: 18px; }
+.q-done { grid-column: 1; align-self: start; }
+.q-done .display { margin-left: -.012em; }   /* a T needs less than an S */
+.q-done .lg { white-space: pre-line; }       /* a line to each sentence */
 .sheet-in:has(.q-done) .sheet-head { display: none; }
-.q-done .lg { max-width: 24em; }
 
 /* ---------- Portrait: the two-line lockup, so the name stays large ---------- */
 @media (max-aspect-ratio: 4/5) {
@@ -198,15 +223,21 @@
   .guides[data-line="2"] .guides-1 { display: none; }
 }
 
+/* ---------- Medium: the two questions stand one above the other, each on a single row ---------- */
+@media (max-width: 1239px) {
+  .q { --g: clamp(16px, 13.5vh - 65px, 60px); }
+  .q-step--1 { grid-template-columns: 1fr; }
+  .q-pills { max-width: none; }
+}
+
 /* ---------- Narrow or short: the heading sits above the form ---------- */
-@media (max-width: 900px), (max-height: 600px) {
+@media (max-width: 960px), (max-height: 600px) {
   .sheet-in { display: block; }
   .sheet-head { position: absolute; left: var(--lm); top: var(--lm); }
   .sheet-head .lg, .sheet-mail { display: none; }
-  .sheet-head .display { line-height: 48px; font-size: clamp(1.75rem, 1rem + 3vw, 2.75rem); }
-  .q { height: 100%; max-width: none; padding-top: calc(48px + clamp(12px, 6vh, 64px)); }
+  .sheet .display { font-size: clamp(1.75rem, 1rem + 3vw, 2.75rem); }
+  .q { height: 100%; padding-top: calc(var(--bar) + clamp(12px, 6vh, 64px)); }
   .q-foot { padding-left: calc(var(--w) * var(--k) + 24px); }   /* clear of the logo, bottom left */
-  .q-done .display { line-height: 48px; }
 }
 /* Up to 700px the legal line and the address no longer fit side by side */
 @media (max-width: 760px) { .land-foot p { font-size: .5625rem; } }
@@ -221,24 +252,75 @@
 @media (max-width: 640px), (max-height: 600px) {
   .q[data-step="1"] .q-step--2, .q[data-step="1"] .q-send, .q[data-step="2"] .q-step--1 { display: none; }
   .q[data-step="1"] .q-next, .q[data-step="2"] .q-back { display: block; }
-  .q-foot { min-height: 48px; justify-content: flex-end; gap: 4px; padding-left: 0; }
-  .q-note { display: none; }
-  .q-note:has(.q-error:not(:empty)), .q-note:has(.is-asking) { display: block; position: absolute; left: var(--lm); right: var(--lm); bottom: calc(var(--lm) + 64px); }
+  .q { --g: clamp(14px, 7.2vh - 19px, 34px); }
+  .q-foot { justify-content: flex-end; gap: 0 4px; padding-left: 0; }
+  .q-note > p:not(.q-error) { display: none; }
 }
-@media (max-width: 640px) {
-  .guide-v span { display: none; }
-  .q-step--2 { grid-template-columns: 1fr; grid-template-rows: auto auto auto minmax(0, 1fr); gap: clamp(14px, 3vh, 26px); }
+/* Upright phones: one answer to a row, and the message takes the room that is left */
+@media (max-width: 620px), (max-width: 640px) and (min-height: 481px) {
+  .q-step--2 { grid-template-columns: 1fr; grid-template-rows: auto auto auto minmax(0, 1fr); flex: 1 1 auto; min-height: 0; max-height: 440px; }
+  .q-field--message { grid-area: auto; }
+}
+@media (max-width: 640px) { .guide-v span { display: none; } }
+/* A phone on its side: the short answers in one row, the message under them */
+@media (min-width: 621px) and (max-height: 480px) {
+  .q-step--2 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); flex: 1 1 auto; min-height: 0; }
+  .q-field--message { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (min-width: 621px) and (max-width: 700px) and (max-height: 480px) { .q-field > p { font-size: .75rem; } }
+
+/* What is said about sending, and the tick box. On a short, wide screen they stand between the logo and Back */
+@media (min-width: 621px) and (max-height: 480px), (min-width: 641px) and (max-height: 600px) {
+  .q-foot { padding-left: calc(var(--w) * var(--k) + 24px); }
+  .q-note { margin-right: auto; }
+}
+/* On upright phones and tablets they take a row of their own, clear of the logo, and what is above gives it the room */
+@media (max-width: 620px), (max-width: 640px) and (min-height: 481px), (max-width: 960px) and (max-aspect-ratio: 4/5) {
+  .q-foot:has(.q-error:not(:empty)), .q-foot:has(.is-asking) { height: auto; flex-wrap: wrap; justify-content: flex-end; gap: 0 4px; padding-left: 0; }
+  .q-note:has(.q-error:not(:empty)), .q-note:has(.is-asking) { flex: 1 0 100%; margin-bottom: max(16px, var(--h) * var(--k) - var(--bar) + 14px); }
+}
+@media (max-width: 620px), (max-width: 640px) and (min-height: 481px) {
+  .q-note:has(.is-asking) { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .is-asking + .q-error:not(:empty) { margin-left: 0; }
+  .q-note > p { top: 0; }
+}
+/* No room for words beside the box: its orange outline says it, and a screen reader still reads them out */
+@media (max-width: 860px) and (max-height: 600px), (max-width: 640px) and (max-height: 620px) {
+  .is-asking + .q-error:not(:empty) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 640px) and (max-height: 620px) { .q:has(.q-error:not(:empty)), .q:has(.is-asking) { --g: 14px; } }
+
+/* The shortest screens: closer options, and the one optional answer gives its row to a message or the tick box */
+@media (max-height: 380px), (max-width: 640px) and (max-height: 520px), (max-width: 359px) and (max-height: 560px) {
+  .q legend { margin-bottom: 10px; }
+  .q-pills span { padding: 7px 13px 8px; }
+}
+@media (max-width: 620px) and (max-height: 520px) {
+  .q:has(.q-error:not(:empty)) .q-field--company, .q:has(.is-asking) .q-field--company { display: none; }
+  .q:has(.q-error:not(:empty)) .q-step--2, .q:has(.is-asking) .q-step--2 { grid-template-rows: auto auto minmax(0, 1fr); }
+}
+/* A window magnified three or four times has no room for a whole form: here, and only here, the sheet scrolls */
+@media (max-height: 304px), (max-width: 620px) and (max-height: 444px) {
+  .sheet-in { overflow-y: auto; }
+  .sheet .mark { display: none; }
+  .q { height: auto; min-height: 100%; }
+  .q-step--2 { flex: none; }
+  .q-field--message { min-height: 130px; }
 }
 
 @media (max-width: 360px) and (max-aspect-ratio: 4/5) { .land { --k: .24; } }
 
 @media (prefers-reduced-motion: reduce) {
   .mark, .glass, .glass-label, .sheet-in > *, .is-open .sheet-in > * { transition: none; }
+  .q-field > p, .q-note .bot-check.is-asking { animation: none; }
+  .q-field label::after { transition: none; }
   .sheet { clip-path: none; opacity: 0; transition: opacity .3s, visibility 0s .3s; }
   .is-open .sheet { clip-path: none; opacity: 1; transition: opacity .3s; }
 }
 
+/* The tick box cannot be narrower than 300px, so on the narrowest phones it is drawn a little smaller */
+@media (max-width: 331px) { .q-note .bot-check.is-asking { scale: .96; transform-origin: 0 50%; margin-right: -12px; } }
 /* The narrowest phones: room between the logo, Back and Send enquiry */
 @media (max-width: 359px) {
-  .q .pill { padding-left: 18px; padding-right: 18px; }
+  .q .pill { --pad: 18px; }
 }
