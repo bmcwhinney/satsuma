@@ -11,15 +11,14 @@ import { Letters, clamp } from "@/lib/letter-physics";
 
 // Where each letter hangs before it goes home: its centre as a share of the page, and its turn in degrees.
 // In reading order, high and low by turns, so the word is almost there from the start. Chosen so that no two touch on the way in, whatever the size of the page
-const WIDE = [[0.114, 0.398, -19.3], [0.248, 0.209, 14.3], [0.355, 0.472, -23.2], [0.495, 0.224, 20.5], [0.588, 0.628, -11.6], [0.698, 0.19, 8.5], [0.926, 0.492, -20.6]];
+const WIDE = [[0.114, 0.398, -19.3], [0.244, 0.215, 14.6], [0.349, 0.484, -22.7], [0.483, 0.219, 19.6], [0.585, 0.645, -10.9], [0.7, 0.189, 7.8], [0.926, 0.492, -20.6]];
 const TALL = [
-  [0.12, 0.2, -18], [0.25, 0.092, 17.1], [0.367, 0.264, -23.9], [0.481, 0.094, 19.8], [0.594, 0.226, -14], [0.751, 0.165, 13.2], [0.921, 0.081, -21.8],
-  [0.131, 0.461, 14.8], [0.271, 0.349, -21.5], [0.437, 0.509, 17.8], [0.58, 0.369, -13.2], [0.71, 0.49, 26], [0.85, 0.39, -17],
+  [0.12, 0.2, -18], [0.25, 0.092, 17.1], [0.365, 0.267, -23.4], [0.485, 0.089, 19.4], [0.594, 0.226, -14], [0.751, 0.165, 13.2], [0.921, 0.081, -21.8],
+  [0.131, 0.461, 15.1], [0.262, 0.349, -21.3], [0.446, 0.518, 18.8], [0.582, 0.368, -13.1], [0.71, 0.489, 26], [0.85, 0.39, -17],
 ];
 // When, in seconds: the hang, the gap between one letter setting off and the next, and when the words come in.
 // The lockup is set from the bottom up: Studio leads and Satsuma follows it down
 const HANG = 0.6, GAP = 0.075, LEAD = 0.2, WORDS = [1.3, 1.5];
-const PACE = 0.8; // they come home a little more slowly than one that is let go
 
 export type LooseLetters = { setActive: (on: boolean) => void; ripple: () => void; destroy: () => void };
 
@@ -159,7 +158,7 @@ export function looseLetters(root: HTMLElement, onReady: () => void): LooseLette
       Object.assign(b, { x: clamp(sx * W, half, W - half) - b.hx, y: sy * H - b.hy, a: (turn * lean * Math.PI) / 180, vx: ((i % 3) - 1) * 26, vy: i % 2 ? 20 : -18, va: turn > 0 ? 0.1 : -0.1 });
       Object.assign(b, { px: b.x, py: b.y, pa: b.a });
       const hang = HANG + (lines === 1 ? i * GAP : i > 6 ? (i - 7) * GAP * 0.8 : LEAD + i * GAP * 0.8);
-      world.release(b, hang, PACE);
+      world.release(b, hang);
       end = Math.max(end, hang + 1.1);
       els[i].forEach((el) => el.firstElementChild?.animate([{ opacity: 0, scale: 0.84 }, { opacity: 1, scale: 1 }], { duration: 620, delay: ((i * 5) % 7) * 34, easing: "cubic-bezier(.2,.7,.1,1)", fill: "backwards" }));
     });
