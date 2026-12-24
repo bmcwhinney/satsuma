@@ -8,7 +8,9 @@
   --h: calc(var(--w) * .19114);                                    /* 742 / 3882 */
   --turn: cubic-bezier(.62, 0, .08, 1);
   --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
-  --hair: color-mix(in srgb, var(--deep) 34%, transparent);
+  --hair: color-mix(in srgb, var(--deep) 17%, transparent);         /* Gridlines: felt more than seen */
+  --trace: color-mix(in srgb, var(--deep) 38%, var(--ground));      /* The letters' outlines */
+  --note: color-mix(in srgb, var(--deep) 66%, var(--ground));       /* The measurements beside the lines */
   position: fixed; inset: 0; overflow: hidden; animation: none; background: var(--ground); overscroll-behavior: none;
 }
 .land-page, .sheet, .sheet-in { position: absolute; inset: 0; }
@@ -31,13 +33,13 @@
 
 /* Construction lines, shown while a letter is away from its place */
 .guides { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
-.guides i { position: absolute; font-size: var(--t-fine); font-weight: 400; line-height: 1; color: var(--deep); font-variant-numeric: tabular-nums; }
+.guides i { position: absolute; font-size: var(--t-fine); font-weight: 400; line-height: 1; color: var(--note); font-variant-numeric: tabular-nums; }
 .guide-h { left: calc(var(--lm) * -1); width: 100vw; border-top: 1px solid var(--hair); }
 .guide-h span { position: absolute; right: var(--lm); bottom: 5px; }
 .guide-v { bottom: calc((var(--lm) + var(--foot)) * -1); height: 100vh; border-left: 1px solid var(--hair); }
 .guide-v span { position: absolute; left: 5px; transform: translateY(-15px); }
 .guides svg { position: absolute; overflow: visible; opacity: 0; }
-.guides svg path { fill: var(--ground); stroke: var(--deep); stroke-width: var(--pen, 6); paint-order: stroke; }
+.guides svg path { fill: var(--ground); stroke: var(--trace); stroke-width: var(--pen, 6); paint-order: stroke; }
 .readout { position: absolute; left: 0; top: 0; z-index: 6; padding: 5px 9px 6px; border-radius: var(--r-pill); background: var(--deep); color: var(--white); font-size: var(--t-fine); font-weight: 400; line-height: 1; white-space: pre; font-variant-numeric: tabular-nums; pointer-events: none; opacity: 0; transition: opacity .2s; }
 [data-holding] .readout { opacity: 1; }
 
