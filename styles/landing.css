@@ -151,6 +151,7 @@
 .sheet-head { display: flex; flex-direction: column; align-items: flex-start; }
 .sheet .display { margin-left: -.054em; line-height: var(--bar); white-space: nowrap; }   /* centred on the button across from it, its S starting where the logo's does */
 .sheet .lg { margin-top: 24px; max-width: 22em; line-height: 1.2; text-wrap: balance; }
+@media (min-width: 961px) { .sheet .lg { max-width: min(22em, 100% - 20px); } }   /* clear of the column beside it */
 .sheet-head .lg { color: rgba(255, 255, 255, .78); }
 .sheet-mail { margin-top: 14px; font-size: var(--t-lg); letter-spacing: -.02em; font-weight: 400; line-height: 1.2; }
 .sheet-in > * { opacity: 0; transform: translateY(14px); transition: opacity .3s, transform .3s; }
@@ -239,6 +240,40 @@
   .q { height: 100%; padding-top: calc(var(--bar) + clamp(12px, 6vh, 64px)); }
   .q-foot { padding-left: calc(var(--w) * var(--k) + 24px); }   /* clear of the logo, bottom left */
 }
+
+/* ---------- Tall screens: the form keeps together ---------- */
+/* Its spaces stop growing at --gap, and what is left of the height stays under it */
+@media (min-width: 500px) and (min-height: 1100px) {
+  .q { --gap: 180px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(20px, var(--gap)) auto minmax(20px, var(--gap)) auto minmax(0, 1fr); gap: 0; }
+  .q-step--1 { grid-row: 1; }
+  .q-step--2 { grid-row: 3; }
+  .q-foot { grid-row: 5; }
+}
+/* A monitor on its end, a tablet, half of a large screen: the form stands under the heading and takes the full width,
+   and ends clear of the logo at the foot of the page */
+@media (min-width: 500px) and (min-height: 1100px) and (max-aspect-ratio: 1/1) {
+  .sheet-in { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .sheet-head { position: static; }
+  .sheet-head .lg, .sheet-mail { display: block; }
+  .q { --gap: clamp(96px, 12.9vh - 53px, 180px); grid-column: 1; height: auto; padding-top: 0; grid-template-rows: minmax(20px, var(--gap)) auto minmax(20px, var(--gap)) auto minmax(20px, var(--gap)) auto minmax(calc(var(--h) * var(--k) + 40px), 1fr); }
+  .q-step--1 { grid-row: 2; }
+  .q-step--2 { grid-row: 4; }
+  .q-foot { grid-row: 6; padding-left: 0; }
+}
+@media (min-width: 800px) and (min-height: 1100px) and (max-aspect-ratio: 1/1) {
+  .q-step--1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .q-pills { max-width: 400px; }
+}
+/* Half of a monitor on its end: still the whole form at once, one answer to a row */
+@media (min-width: 500px) and (max-width: 640px) and (min-height: 1100px) {
+  .q { --g: clamp(20px, 6.3vh - 49px, 60px); }
+  .q-step--2 { grid-template-columns: minmax(0, 1fr); }
+  .q-field--message { grid-area: auto; height: 102px; height: calc(36px + round(clamp(44px, 12vh - 88px, 88px), 22px)); }   /* two, three or four whole rows of words */
+  .is-asking + .q-error:not(:empty) { position: absolute; top: calc(100% + 12px); left: 0; margin: 0; }   /* the box fills its side of the row, so its message goes under it */
+  .q-foot { position: relative; }
+}
+@media (min-width: 500px) and (max-width: 520px) and (min-height: 1100px) { .q .q-send { --pad: 18px; } }
+
 /* Up to 700px the legal line and the address no longer fit side by side */
 @media (max-width: 760px) { .land-foot p { font-size: .5625rem; } }
 @media (max-width: 700px) { .land { --foot: 44px; } }
@@ -249,7 +284,7 @@
 @media (max-width: 540px) and (max-aspect-ratio: 4/5) { .land { --foot: 72px; } }   /* the legal line takes two rows */
 
 /* ---------- Small screens: the form in two steps ---------- */
-@media (max-width: 640px), (max-height: 600px) {
+@media (max-width: 499px), (max-width: 640px) and (max-height: 1099px), (max-height: 600px) {
   .q[data-step="1"] .q-step--2, .q[data-step="1"] .q-send, .q[data-step="2"] .q-step--1 { display: none; }
   .q[data-step="1"] .q-next, .q[data-step="2"] .q-back { display: block; }
   .q { --g: clamp(14px, 7.2vh - 19px, 34px); }
@@ -257,7 +292,7 @@
   .q-note > p:not(.q-error) { display: none; }
 }
 /* Upright phones: one answer to a row, and the message takes the room that is left */
-@media (max-width: 620px), (max-width: 640px) and (min-height: 481px) {
+@media (max-width: 499px), (max-width: 620px) and (max-height: 1099px), (max-width: 640px) and (min-height: 481px) and (max-height: 1099px) {
   .q-step--2 { grid-template-columns: 1fr; grid-template-rows: auto auto auto minmax(0, 1fr); flex: 1 1 auto; min-height: 0; max-height: 440px; }
   .q-field--message { grid-area: auto; }
 }
@@ -275,11 +310,11 @@
   .q-note { margin-right: auto; }
 }
 /* On upright phones and tablets they take a row of their own, clear of the logo, and what is above gives it the room */
-@media (max-width: 620px), (max-width: 640px) and (min-height: 481px), (max-width: 960px) and (max-aspect-ratio: 4/5) {
+@media (max-width: 499px), (max-width: 620px) and (max-height: 1099px), (max-width: 640px) and (min-height: 481px) and (max-height: 1099px), (max-width: 960px) and (max-height: 1099px) and (max-aspect-ratio: 4/5) {
   .q-foot:has(.q-error:not(:empty)), .q-foot:has(.is-asking) { height: auto; flex-wrap: wrap; justify-content: flex-end; gap: 0 4px; padding-left: 0; }
   .q-note:has(.q-error:not(:empty)), .q-note:has(.is-asking) { flex: 1 0 100%; margin-bottom: max(16px, var(--h) * var(--k) - var(--bar) + 14px); }
 }
-@media (max-width: 620px), (max-width: 640px) and (min-height: 481px) {
+@media (max-width: 499px), (max-width: 620px) and (max-height: 1099px), (max-width: 640px) and (min-height: 481px) and (max-height: 1099px) {
   .q-note:has(.is-asking) { flex-direction: column; align-items: flex-start; gap: 10px; }
   .is-asking + .q-error:not(:empty) { margin-left: 0; }
   .q-note > p { top: 0; }
