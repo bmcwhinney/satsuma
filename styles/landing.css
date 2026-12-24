@@ -66,13 +66,16 @@
 .land-foot a { margin-bottom: -3px; color: var(--deep); }
 .land-foot a::after, .sheet-mail::after { content: ""; position: absolute; inset: -12px -8px; }
 .land-foot a:hover, .sheet-mail:hover { background-size: 100% 1px; }
+/* The words rise as the letters land. Until then they are held at the first frame, so the whole rise is seen whenever that moment comes.
+   The second rise is for a script that is slow or never runs; over words that are already up it changes nothing */
 @media (prefers-reduced-motion: no-preference) {
-  .js .land-line, .js .land-foot, .js .land-contact { opacity: 0; transform: translateY(14px); animation: land-in .9s 3.2s var(--ease) forwards; }
-  .js .is-ready .land-line, .js .is-ready .land-foot, .js .is-ready .land-contact { animation-delay: 0s; }
-  .js .is-ready .land-contact { animation-delay: .08s; }
-  .js .is-ready .land-foot { animation-delay: .16s; }
+  .js .land-line, .js .land-foot, .js .land-contact { opacity: 0; transform: translateY(14px); animation: land-in .9s var(--ease) forwards paused, land-late .9s 3.2s var(--ease) forwards; }
+  .js .land-contact { animation-delay: .08s, 3.2s; }
+  .js .land-foot { animation-delay: .16s, 3.2s; }
+  .js .is-ready .land-line, .js .is-ready .land-foot, .js .is-ready .land-contact { animation-play-state: running; }
 }
 @keyframes land-in { to { opacity: 1; transform: none; } }
+@keyframes land-late { to { opacity: 1; transform: none; } }
 
 /* ---------- Buttons ---------- */
 .pill { appearance: none; border: 0; min-height: 48px; padding: 0 24px 1px; border-radius: var(--r-pill); background: var(--deep); color: var(--white); font-size: var(--t-body); font-weight: 400; line-height: 1; cursor: pointer; transition: background-color .4s var(--ease), color .4s var(--ease), scale .3s var(--ease); }
