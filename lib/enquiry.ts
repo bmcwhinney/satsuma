@@ -22,7 +22,7 @@ export const valid: Record<Required, (v: string) => boolean> = {
 export const ERRORS: Record<Required, string> = {
   name: "Please add your name.",
   email: "Please add a valid email address.",
-  message: "Please describe the project in at least 10 characters.",
+  message: "Please add a few words about the project.",
 };
 
 export type Brief = { services: string[]; budget: string; timeline: string; name: string; email: string; company: string; message: string };
@@ -46,13 +46,13 @@ export async function sendEnquiry(b: Brief, o: { requestId: string; website: str
   ].filter((l, i, a) => l || (i > 0 && a[i - 1])).join("\n").trim();
   try {
     const token = (await o.bot?.token()) ?? "";
-    if (!token && o.bot?.asking()) return { error: "Please tick the box above to confirm you are a person, then send again." };
+    if (!token && o.bot?.asking()) return { error: "Please tick the box, then send again." };
     const res = await fetch("/api/enquiry", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ request_id: o.requestId, name: b.name, email: b.email, company: b.company, message, website: o.website, elapsed: Math.round(o.elapsed), token }),
     });
-    if (res.ok) return { sent: "Your enquiry has been received. We will reply by email." };
+    if (res.ok) return { sent: "Your enquiry has been received.\nWe will reply by email." };
     if (res.status === 503) {
       const subject = `New enquiry${b.services.length ? ` — ${b.services.map(labelOf).join(", ")}` : ""}${b.company ? ` — ${b.company}` : ""}`;
       const body = `${message}\n\n${b.name}${b.company ? `, ${b.company}` : ""}\n${b.email}`;
