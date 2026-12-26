@@ -20,12 +20,13 @@ export default function Privacy() {
         <section>
           <h1>Privacy</h1>
           <p>Standard Practice Group Ltd, trading as Satsuma Studio, is responsible for the personal information we collect on this website and in our work with clients.</p>
-          <p>Last updated 24 December 2026</p>
+          <p>Last updated 26 December 2026</p>
         </section>
         <section>
           <h2>What we collect</h2>
           <ul>
             <li>Enquiries: your name, email address, company and message, and for a short time a coded version of your internet address, to limit spam.</li>
+            <li>Calls: if you book one, your name, email address, the time, what you’re planning and, if we’re to ring you, your phone number.</li>
             <li>Clients: contact details, project records, emails and meetings.</li>
             <li>Proposals: when one is first opened and, if you accept it, your name, email address and the time.</li>
             <li>Payments: what was billed, and the amount, date and reference of each payment.</li>
@@ -48,7 +49,7 @@ export default function Privacy() {
         </section>
         <section>
           <h2>Who we share it with</h2>
-          <p>Netlify (this website), Vercel (client pages and studio system), Supabase (studio records, in London), Stripe (payments), Namecheap (email) and Google (calendar and video meetings).</p>
+          <p>Netlify (this website), Vercel (client pages and studio system), Supabase (studio records, in London), Stripe (payments), Namecheap and Resend (email) and Google (calendar and video meetings).</p>
           <p>Also professional advisers, such as accountants, and anyone the law requires. Some may handle it outside the UK, under safeguards UK law allows, such as approved contract terms.</p>
         </section>
         <section>
