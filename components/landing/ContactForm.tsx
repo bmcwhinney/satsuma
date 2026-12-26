@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Light, lean } from "@/components/landing/GlassButton";
 import { startBotCheck, type BotCheck } from "@/lib/turnstile";
-import { BUDGETS, ERRORS, REQUIRED, SERVICES, readBrief, sendEnquiry, valid, type Required } from "@/lib/enquiry";
+import { BOOKING, BUDGETS, ERRORS, REQUIRED, SERVICES, readBrief, sendEnquiry, valid, type Required } from "@/lib/enquiry";
 
 /* The landing page's enquiry form: one view on a large screen, two short steps on a small one, so it never scrolls.
    Every control is a native input, styled. The options, checks and sending are shared with the full form (lib/enquiry.ts). */
@@ -27,6 +27,7 @@ export default function ContactForm({ open, onSent }: { open: boolean; onSent: (
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState("");
+  const [call, setCall] = useState(false);
 
   useEffect(() => { if (open) opened.current ||= performance.now(); }, [open]);
   useEffect(() => () => { bot.current?.remove(); bot.current = null; }, []);
@@ -59,16 +60,19 @@ export default function ContactForm({ open, onSent }: { open: boolean; onSent: (
       bot: bot.current,
     });
     setBusy(false);
-    if ("sent" in result) { setSent(result.sent); onSent(); }
+    if ("sent" in result) { setCall(!!result.call); setSent(result.sent); onSent(); }
     else setError(result.error);
   };
 
   const field = (n: Required) => ({ id: `c-${n}`, name: n, required: true, ...(invalid[n] ? { "aria-invalid": true as const, "aria-describedby": `c-${n}-err` } : {}) });
 
   if (sent) return (
-    <div className="q-done" role="status">
-      <p className="display">Thank you</p>
-      <p className="lg">{sent}</p>
+    <div className="q-done">
+      <div role="status">
+        <p className="display">Thank you</p>
+        <p className="lg">{sent}</p>
+      </div>
+      {call && <a className="pill pill--orange q-call" href={BOOKING} {...lean}><Light />Book a call</a>}
     </div>
   );
 

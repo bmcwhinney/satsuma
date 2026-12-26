@@ -34,7 +34,8 @@ export const readBrief = (el: HTMLFormElement): Brief => {
 };
 export const labelOf = (v: string) => SERVICES.find((o) => o.value === v)?.label ?? v;
 
-export type Sent = { sent: string } | { error: string };
+export const BOOKING = "https://hub.satsuma.studio/book"; // where a new enquirer can choose a time to talk
+export type Sent = { sent: string; call?: boolean } | { error: string }; // call: the enquiry is safely in, so a call can be offered
 
 export async function sendEnquiry(b: Brief, o: { requestId: string; website: string; elapsed: number; bot: BotCheck | null }): Promise<Sent> {
   const message = [
@@ -52,7 +53,7 @@ export async function sendEnquiry(b: Brief, o: { requestId: string; website: str
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ request_id: o.requestId, name: b.name, email: b.email, company: b.company, message, website: o.website, elapsed: Math.round(o.elapsed), token }),
     });
-    if (res.ok) return { sent: "Your enquiry has been received.\nWe will reply by email." };
+    if (res.ok) return { sent: "Your enquiry has been received.\nWe will reply by email, or you can choose a time to talk.", call: true };
     if (res.status === 503) {
       const subject = `New enquiry${b.services.length ? ` — ${b.services.map(labelOf).join(", ")}` : ""}${b.company ? ` — ${b.company}` : ""}`;
       const body = `${message}\n\n${b.name}${b.company ? `, ${b.company}` : ""}\n${b.email}`;
