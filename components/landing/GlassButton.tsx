@@ -15,12 +15,12 @@ const LENS = [
 // Where the pointer is, from -1 to 1 across the glass
 const at = (el: HTMLElement, x: string, y: string) => { el.style.setProperty("--px", x); el.style.setProperty("--py", y); };
 export const lean = {
-  onPointerMove: (e: PointerEvent<HTMLButtonElement>) => {
+  onPointerMove: (e: PointerEvent<HTMLElement>) => {
     if (e.pointerType !== "mouse") return;
     const r = e.currentTarget.getBoundingClientRect();
     at(e.currentTarget, (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3), (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
   },
-  onPointerLeave: (e: PointerEvent<HTMLButtonElement>) => at(e.currentTarget, "0", "0"),
+  onPointerLeave: (e: PointerEvent<HTMLElement>) => at(e.currentTarget, "0", "0"),
 };
 export const Light = () => <span className="glass-light" aria-hidden="true"><i /></span>;
 

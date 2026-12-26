@@ -229,6 +229,7 @@
 .q-done { grid-column: 1; align-self: start; }
 .q-done .display { margin-left: -.012em; }   /* a T needs less than an S */
 .q-done .lg { white-space: pre-line; }       /* a line to each sentence */
+.q-call { display: inline-flex; align-items: center; margin-top: 28px; text-decoration: none; }
 .sheet-in:has(.q-done) .sheet-head { display: none; }
 
 /* ---------- Portrait: the two-line lockup, so the name stays large ---------- */
