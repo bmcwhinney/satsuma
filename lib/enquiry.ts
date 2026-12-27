@@ -34,7 +34,7 @@ export const readBrief = (el: HTMLFormElement): Brief => {
 };
 export const labelOf = (v: string) => SERVICES.find((o) => o.value === v)?.label ?? v;
 
-export const BOOKING = "https://hub.satsuma.studio/book"; // where a new enquirer can choose a time to talk
+export const BOOKING = "https://hub.satsuma.studio/book/start"; // where a new enquirer can choose a time to talk. Takes what they have just told us, so they don't type it twice
 export type Sent = { sent: string; call?: boolean } | { error: string }; // call: the enquiry is safely in, so a call can be offered
 
 export async function sendEnquiry(b: Brief, o: { requestId: string; website: string; elapsed: number; bot: BotCheck | null }): Promise<Sent> {
