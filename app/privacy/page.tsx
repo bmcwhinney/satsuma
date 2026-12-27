@@ -4,7 +4,7 @@ import { EMAIL } from "@/lib/enquiry";
 import "@/styles/plain.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "Privacy — Satsuma Studio" },
+  title: { absolute: "Privacy | Satsuma Studio" },
   description: "How Satsuma Studio collects, uses and protects personal information.",
   alternates: { canonical: "/privacy" },
 };
