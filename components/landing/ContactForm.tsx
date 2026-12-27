@@ -27,7 +27,7 @@ export default function ContactForm({ open, onSent }: { open: boolean; onSent: (
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState("");
-  const [call, setCall] = useState(false);
+  const [call, setCall] = useState<Record<string, string> | null>(null); // what the booking page is told
 
   useEffect(() => { if (open) opened.current ||= performance.now(); }, [open]);
   useEffect(() => () => { bot.current?.remove(); bot.current = null; }, []);
@@ -60,7 +60,7 @@ export default function ContactForm({ open, onSent }: { open: boolean; onSent: (
       bot: bot.current,
     });
     setBusy(false);
-    if ("sent" in result) { setCall(!!result.call); setSent(result.sent); onSent(); }
+    if ("sent" in result) { setCall(result.call ? { name: b.name, email: b.email, note: b.message } : null); setSent(result.sent); onSent(); }
     else setError(result.error);
   };
 
@@ -72,7 +72,13 @@ export default function ContactForm({ open, onSent }: { open: boolean; onSent: (
         <p className="display">Thank you</p>
         <p className="lg">{sent}</p>
       </div>
-      {call && <a className="pill pill--orange q-call" href={BOOKING} {...lean}><Light />Book a call</a>}
+      {/* A form, not a link: their details travel inside the request, never in an address */}
+      {call && (
+        <form method="post" action={BOOKING}>
+          {Object.entries(call).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+          <button type="submit" className="pill pill--orange q-call" {...lean}><Light />Book a call</button>
+        </form>
+      )}
     </div>
   );
 
