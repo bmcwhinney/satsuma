@@ -15,7 +15,7 @@ const geist = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://satsuma.studio"),
-  title: { default: "Satsuma", template: "%s — Satsuma" },
+  title: { default: "Satsuma", template: "%s | Satsuma" },
   // The 3D S. The smallest sizes are cropped closer so it stays legible; the phone icon is square because iOS rounds it
   icons: {
     icon: [{ url: "/favicon.ico", sizes: "16x16 32x32 48x48" }, { url: "/assets/icon/icon-192.png", type: "image/png", sizes: "192x192" }],
