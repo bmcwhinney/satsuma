@@ -71,7 +71,10 @@ export default function Landing() {
   return (
     <main id="main" ref={root} className={`land${open ? " is-open" : ""}${ready ? " is-ready" : ""}`} style={from}>
       <div className="land-page" inert={open}>
-        <h1 className="land-line">An independent studio for websites, e&#8209;commerce and brand identity.</h1>
+        <div className="land-line">
+          <h1>An independent studio for websites, e&#8209;commerce and brand identity.</h1>
+          <p>New website in development, <span>live <time dateTime="2027-01-10">10&nbsp;January</time>.</span></p>
+        </div>
         <Mark guides />
         <footer className="land-foot">
           <p>Satsuma Studio is a trading name of Standard Practice Group Ltd, registered in England and Wales, no.&nbsp;16966544. <Link href="/privacy">Privacy</Link></p>
